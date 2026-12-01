@@ -18,6 +18,8 @@ public record ListingDto(
     Instant date,
     String description,
     String photo,
+    Double latitude,
+    Double longitude,
     String displayName
 ) {
     public static ListingDto toListingDto(Listing listing) {
@@ -31,6 +33,8 @@ public record ListingDto(
                 listing.date(),
                 listing.description(),
                 listing.photo(),
+                listing.latitude(),
+                listing.longitude(),
                 null
         );
     }

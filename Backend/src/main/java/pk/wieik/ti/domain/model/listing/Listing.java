@@ -13,5 +13,7 @@ public record Listing(
         Instant date,
         String description,
         UUID authorId,
-        String photo
+        String photo,
+        Double latitude,
+        Double longitude
 ) {}

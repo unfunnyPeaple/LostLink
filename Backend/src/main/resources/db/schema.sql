@@ -21,5 +21,8 @@ CREATE TABLE IF NOT EXISTS listings (
     date        TEXT NOT NULL,
     description TEXT NOT NULL,
     author_id   TEXT NOT NULL REFERENCES users(id),
-    photo       TEXT
+    photo       TEXT,
+    latitude    REAL CHECK (latitude BETWEEN -90 AND 90),
+    longitude   REAL CHECK (longitude BETWEEN -180 AND 180),
+    CHECK ((latitude IS NULL) = (longitude IS NULL))
 );

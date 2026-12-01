@@ -5,14 +5,21 @@ import pk.wieik.ti.application.command.UpdateListingParams;
 import pk.wieik.ti.application.dto.ListingDto;
 import pk.wieik.ti.domain.exception.ForbiddenException;
 import pk.wieik.ti.domain.exception.NotFoundException;
+import pk.wieik.ti.domain.exception.ValidationException;
 import pk.wieik.ti.domain.model.listing.Listing;
 import pk.wieik.ti.domain.model.listing.ListingStatus;
 import pk.wieik.ti.domain.port.ListingRepository;
 
+
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 public class ListingService {
+
+    private static final Pattern PHOTO_URL =
+            Pattern.compile("^/api/photos/[0-9a-f-]{36}\\.(jpg|png|webp)$");
+
     private final ListingRepository listingRepository;
 
     public ListingService(ListingRepository listingRepository) {
@@ -24,6 +31,8 @@ public class ListingService {
     }
 
     public ListingDto addListing(CreateListingParams listingParams) {
+        validateCoordinates(listingParams.latitude(), listingParams.longitude());
+
         Listing listing = new Listing(
                 UUID.randomUUID(),
                 listingParams.type(),
@@ -34,7 +43,9 @@ public class ListingService {
                 listingParams.date(),
                 listingParams.description(),
                 listingParams.authorId(),
-                listingParams.photo()
+                listingParams.photo(),
+                listingParams.latitude(),
+                listingParams.longitude()
         );
         listingRepository.save(listing);
 
@@ -43,6 +54,14 @@ public class ListingService {
 
     public ListingDto updateListing(UUID listingId, UUID userId, UpdateListingParams params) {
         Listing existingListing = requireOwnership(listingId, userId);
+
+        String photo = params.photo() != null ? normalizePhoto(params.photo()) : existingListing.photo();
+
+        boolean coordinatesChanged = params.latitude() != null || params.longitude() != null;
+        Double latitude = coordinatesChanged ? params.latitude() : existingListing.latitude();
+        Double longitude = coordinatesChanged ? params.longitude() : existingListing.longitude();
+        validateCoordinates(latitude, longitude);
+
         Listing updatedListing = new Listing(
                 existingListing.id(),
                 params.type() != null ? params.type() : existingListing.type(),
@@ -53,7 +72,9 @@ public class ListingService {
                 params.date() != null ? params.date() : existingListing.date(),
                 params.description() != null ? params.description() : existingListing.description(),
                 existingListing.authorId(),
-                params.photo() != null ? params.photo() : existingListing.photo()
+                photo,
+                latitude,
+                longitude
         );
 
         if (!listingRepository.update(updatedListing)) {
@@ -86,6 +107,24 @@ public class ListingService {
             throw new ForbiddenException("Użytkownik nie posiada takiego listingu");
         }
         return listing;
+    }
+
+    private static String normalizePhoto(String photo) {
+        if (photo == null || photo.isBlank()) return null;
+        if (!PHOTO_URL.matcher(photo).matches()) {
+            throw new ValidationException("Nieprawidłowy adres zdjęcia");
+        }
+        return photo;
+    }
+
+    private static void validateCoordinates(Double latitude, Double longitude) {
+        if (latitude == null && longitude == null) return;
+        if (latitude == null || longitude == null) {
+            throw new ValidationException("Podaj obie współrzędne albo żadnej");
+        }
+        if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+            throw new ValidationException("Współrzędne poza zakresem");
+        }
     }
 
 }
