@@ -1,16 +1,12 @@
-import { CATEGORIES } from "../constants";
+
 import { formatListingDate, initials } from "../../../utils/format";
 import { ArrowRightIcon, CalendarIcon, CATEGORY_ICONS, PinIcon } from "../../../components/icons";
+import { Link } from "react-router-dom";
+import { badgeFor } from "../badges";
+import { CATEGORIES } from "../constants";
 
 const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]));
 
-function badgeFor(listing) {
-    if (listing.status === "RETURNED") return { label: "Zwrócone", mod: "returned" };
-    if (listing.status === "PICKUP") return { label: "W trakcie odbioru", mod: "pickup" };
-    return listing.type === "LOST"
-        ? { label: "Zgubione", mod: "lost" }
-        : { label: "Znalezione", mod: "found" };
-}
 
 export default function ListingCard({ listing }) {
     const badge = badgeFor(listing);
@@ -34,7 +30,9 @@ export default function ListingCard({ listing }) {
 
             <div className="card__body">
                 <p className="card__category">{CATEGORY_LABELS[listing.category]}</p>
-                <h3 className="card__title">{listing.title}</h3>
+                <h3 className="card__title">
+                    <Link className="card__link" to={`/listings/${listing.id}`}>{listing.title}</Link>
+                </h3>
 
                 <ul className="card__meta">
                     <li>
@@ -53,9 +51,9 @@ export default function ListingCard({ listing }) {
             <footer className="card__footer">
                 <span className="avatar">{initials(listing.displayName)}</span>
                 <span className="card__author">{listing.displayName}</span>
-                <button className="icon-btn" aria-label={`Otwórz ogłoszenie: ${listing.title}`}>
+                <span className="icon-btn" aria-hidden="true">
                     <ArrowRightIcon size={14} />
-                </button>
+                </span>
             </footer>
         </article>
     );

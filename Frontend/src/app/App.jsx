@@ -8,6 +8,7 @@ import MainLayout from "../layouts/MainLayout";
 import MyListingsPage from "../pages/MyListingsPage";
 import AddListingPage from "../pages/AddListingPage";
 import EditListingPage from "../pages/EditListingPage";
+import ListingDetailsPage from "../pages/ListingDetailsPage";
 
 function ProtectedAccountRoute() {
     const { loading, me } = useAuth();
@@ -57,6 +58,7 @@ export default function App() {
                 <Route path="login" element={<LoginPage />} />
                 <Route path="account" element={<ProtectedAccountRoute />} />
                 <Route path="myListings" element={<ProtectedMyListingsRoute />} />
+                <Route path="listings/:id" element={<ListingDetailsPage />} />
                 <Route path="listings/add" element={<ProtectedAddListingRoute />} />
                 <Route path="listings/:id/edit" element={<ProtectedEditListingRoute />} />
                 <Route path="*" element={<NotFoundPage />} />

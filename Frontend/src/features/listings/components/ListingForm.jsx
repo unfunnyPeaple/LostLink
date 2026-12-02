@@ -30,6 +30,7 @@ function initialValues(listing) {
         coords: listing?.latitude != null
             ? { latitude: listing.latitude, longitude: listing.longitude }
             : null,
+        contact: listing?.contact ?? "",
     };
 }
 
@@ -111,6 +112,7 @@ export default function ListingForm({
             location: values.location.trim(),
             date,
             description: values.description.trim(),
+            contact: values.contact.trim(),
             photo: photo || null,
             latitude: values.coords?.latitude ?? null,
             longitude: values.coords?.longitude ?? null,
@@ -122,7 +124,7 @@ export default function ListingForm({
         }
 
         const changes = { id: listing.id };
-        for (const field of ["type", "category", "title", "location", "description"]) {
+        for (const field of ["type", "category", "title", "location", "description", "contact"]) {
             if (fields[field] !== listing[field]) changes[field] = fields[field];
         }
         if (values.date !== originalDate.date || values.time !== originalDate.time) {
@@ -257,9 +259,24 @@ export default function ListingForm({
                         Opis
                         <textarea
                             value={values.description}
-                            placeholder="Opisz okoliczności i wygląd przedmiotu. Możesz dodać informacje kontaktowe."
+                            placeholder="Opisz okoliczności i wygląd przedmiotu."
+                            maxLength={2000}
                             required
                             onChange={(event) => updateValue("description", event.target.value)}
+                        />
+                    </label>
+                    <label className="listing-form__field">
+                        {values.type === "FOUND" ? "Odbiór i kontakt" : "Kontakt"}
+                        <span>Widoczne tylko dla zalogowanych użytkowników.</span>
+                        <textarea
+                            className="listing-form__contact"
+                            value={values.contact}
+                            placeholder={values.type === "FOUND"
+                                ? "Np. „Rzecz jest u mnie. Napisz SMS: 600 123 456 – umówimy się na odbiór.”"
+                                : "Np. „Jeśli coś wiesz, napisz na jan.kowalski@example.com”"}
+                            maxLength={300}
+                            required
+                            onChange={(event) => updateValue("contact", event.target.value)}
                         />
                     </label>
                 </section>
