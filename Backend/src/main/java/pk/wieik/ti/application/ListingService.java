@@ -58,8 +58,14 @@ public class ListingService {
         String photo = params.photo() != null ? normalizePhoto(params.photo()) : existingListing.photo();
 
         boolean coordinatesChanged = params.latitude() != null || params.longitude() != null;
-        Double latitude = coordinatesChanged ? params.latitude() : existingListing.latitude();
-        Double longitude = coordinatesChanged ? params.longitude() : existingListing.longitude();
+        if (params.removeLocation() && coordinatesChanged) {
+            throw new ValidationException("Nie można jednocześnie ustawić i usunąć punktu");
+        }
+
+        Double latitude = params.removeLocation() ? null
+                : coordinatesChanged ? params.latitude() : existingListing.latitude();
+        Double longitude = params.removeLocation() ? null
+                : coordinatesChanged ? params.longitude() : existingListing.longitude();
         validateCoordinates(latitude, longitude);
 
         Listing updatedListing = new Listing(

@@ -41,7 +41,8 @@ public class ListingServlet extends ApiServlet {
             String description,
             String photo,
             Double latitude,
-            Double longitude
+            Double longitude,
+            Boolean removeLocation
     ) {}
     private record DeleteListingRequest(UUID id) {};
 
@@ -166,7 +167,8 @@ public class ListingServlet extends ApiServlet {
                 request.description(),
                 request.photo(),
                 request.latitude(),
-                request.longitude()
+                request.longitude(),
+                Boolean.TRUE.equals(request.removeLocation())
         );
     }
 
@@ -183,7 +185,8 @@ public class ListingServlet extends ApiServlet {
                 && request.description() == null
                 && request.photo() == null
                 && request.latitude() == null
-                && request.longitude() == null) {
+                && request.longitude() == null
+                && request.removeLocation() == null) {
             throw HttpError.badRequest("Podaj co najmniej jedno pole do zmiany");
         }
     }
