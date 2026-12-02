@@ -3,12 +3,16 @@ package pk.wieik.ti.application;
 import pk.wieik.ti.application.command.CreateListingParams;
 import pk.wieik.ti.application.command.UpdateListingParams;
 import pk.wieik.ti.application.dto.ListingDto;
+import pk.wieik.ti.application.dto.ListingDetailsDto;
 import pk.wieik.ti.domain.exception.ForbiddenException;
 import pk.wieik.ti.domain.exception.NotFoundException;
 import pk.wieik.ti.domain.exception.ValidationException;
 import pk.wieik.ti.domain.model.listing.Listing;
 import pk.wieik.ti.domain.model.listing.ListingStatus;
+import pk.wieik.ti.domain.model.User;
 import pk.wieik.ti.domain.port.ListingRepository;
+import pk.wieik.ti.domain.port.UserRepository;
+import java.time.Instant;
 
 
 import java.util.List;
@@ -20,10 +24,17 @@ public class ListingService {
     private static final Pattern PHOTO_URL =
             Pattern.compile("^/api/photos/[0-9a-f-]{36}\\.(jpg|png|webp)$");
 
-    private final ListingRepository listingRepository;
+    private static final int MAX_TITLE = 120;
+    private static final int MAX_LOCATION = 200;
+    private static final int MAX_DESCRIPTION = 2000;
+    private static final int MAX_CONTACT = 300;
 
-    public ListingService(ListingRepository listingRepository) {
+    private final ListingRepository listingRepository;
+    private final UserRepository userRepository;
+
+    public ListingService(ListingRepository listingRepository, UserRepository userRepository) {
         this.listingRepository = listingRepository;
+        this.userRepository = userRepository;
     }
 
     public List<ListingDto> findAllByAuthorId(UUID authorId) {
@@ -32,20 +43,24 @@ public class ListingService {
 
     public ListingDto addListing(CreateListingParams listingParams) {
         validateCoordinates(listingParams.latitude(), listingParams.longitude());
+        Instant now = Instant.now();
 
         Listing listing = new Listing(
                 UUID.randomUUID(),
                 listingParams.type(),
                 ListingStatus.ACTIVE,
                 listingParams.category(),
-                listingParams.title(),
-                listingParams.location(),
+                requireText(listingParams.title(), MAX_TITLE, "Tytuł"),
+                requireText(listingParams.location(), MAX_LOCATION, "Miejsce"),
                 listingParams.date(),
-                listingParams.description(),
+                requireText(listingParams.description(), MAX_DESCRIPTION, "Opis"),
                 listingParams.authorId(),
-                listingParams.photo(),
+                normalizePhoto(listingParams.photo()),
                 listingParams.latitude(),
-                listingParams.longitude()
+                listingParams.longitude(),
+                requireText(listingParams.contact(), MAX_CONTACT, "Kontakt"),
+                now,
+                now
         );
         listingRepository.save(listing);
 
@@ -56,6 +71,15 @@ public class ListingService {
         Listing existingListing = requireOwnership(listingId, userId);
 
         String photo = params.photo() != null ? normalizePhoto(params.photo()) : existingListing.photo();
+
+        String title = params.title() != null
+                ? requireText(params.title(), MAX_TITLE, "Tytuł") : existingListing.title();
+        String location = params.location() != null
+                ? requireText(params.location(), MAX_LOCATION, "Miejsce") : existingListing.location();
+        String description = params.description() != null
+                ? requireText(params.description(), MAX_DESCRIPTION, "Opis") : existingListing.description();
+        String contact = params.contact() != null
+                ? requireText(params.contact(), MAX_CONTACT, "Kontakt") : existingListing.contact();
 
         boolean coordinatesChanged = params.latitude() != null || params.longitude() != null;
         if (params.removeLocation() && coordinatesChanged) {
@@ -73,14 +97,17 @@ public class ListingService {
                 params.type() != null ? params.type() : existingListing.type(),
                 params.status() != null ? params.status() : existingListing.status(),
                 params.category() != null ? params.category() : existingListing.category(),
-                params.title() != null ? params.title() : existingListing.title(),
-                params.location() != null ? params.location() : existingListing.location(),
+                title,
+                location,
                 params.date() != null ? params.date() : existingListing.date(),
-                params.description() != null ? params.description() : existingListing.description(),
+                description,
                 existingListing.authorId(),
                 photo,
                 latitude,
-                longitude
+                longitude,
+                contact,
+                existingListing.createdAt(),
+                Instant.now()
         );
 
         if (!listingRepository.update(updatedListing)) {
@@ -103,6 +130,35 @@ public class ListingService {
         return listingRepository.findAll();
     }
 
+    public ListingDetailsDto getDetails(UUID listingId, UUID viewerId){
+        Listing listing = listingRepository.findByListingId(listingId)
+                .orElseThrow(() -> new NotFoundException("Nie ma ogłoszenia o podanym id"));
+        User author = userRepository.findById(listing.authorId())
+                .orElseThrow(() -> new NotFoundException("Autor ogłoszenia nie istnieje"));
+
+        boolean loggedIn = viewerId != null;
+        boolean mine = listing.authorId().equals(viewerId);
+
+        return new ListingDetailsDto(
+                listing.id(),
+                listing.type(),
+                listing.status(),
+                listing.category(),
+                listing.title(),
+                listing.location(),
+                listing.date(),
+                listing.createdAt(),
+                listing.updatedAt(),
+                listing.description(),
+                listing.photo(),
+                listing.latitude(),
+                listing.longitude(),
+                loggedIn ? listing.contact() : null,
+                author.displayName(),
+                author.createdAt(),
+                mine
+        );
+    }
 
     private Listing requireOwnership(UUID listingId, UUID userId) {
         Listing listing = listingRepository.findByListingId(listingId).orElseThrow(
@@ -132,5 +188,19 @@ public class ListingService {
             throw new ValidationException("Współrzędne poza zakresem");
         }
     }
+
+    private static String requireText(String value, int maxLength, String fieldLabel) {
+        if (value == null || value.isBlank()) {
+            throw new ValidationException("Pole „" + fieldLabel + "” nie może być puste");
+        }
+        String trimmed = value.trim();
+        if (trimmed.length() > maxLength) {
+            throw new ValidationException(
+                    "Pole „" + fieldLabel + "” może mieć maksymalnie " + maxLength + " znaków");
+        }
+        return trimmed;
+    }
+
+
 
 }

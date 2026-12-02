@@ -44,7 +44,7 @@ public class AppListener implements ServletContextListener {
         // Serwisy
         AuthService authService = new AuthService(userRepository, passwordHasher, tokenService);
         UserService userService = new UserService(userRepository);
-        ListingService listingService = new ListingService(listingRepository);
+        ListingService listingService = new ListingService(listingRepository, userRepository);
 
         authService.ensureAdminExists(config.adminEmail(), config.adminPassword());
 

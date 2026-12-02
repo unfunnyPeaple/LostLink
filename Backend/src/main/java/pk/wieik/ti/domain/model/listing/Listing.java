@@ -15,5 +15,8 @@ public record Listing(
         UUID authorId,
         String photo,
         Double latitude,
-        Double longitude
+        Double longitude,
+        String contact,
+        Instant createdAt,
+        Instant updatedAt
 ) {}

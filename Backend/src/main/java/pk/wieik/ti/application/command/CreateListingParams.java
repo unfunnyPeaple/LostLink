@@ -16,5 +16,6 @@ public record CreateListingParams(
         UUID authorId,
         String photo,
         Double latitude,
-        Double longitude
+        Double longitude,
+        String contact
 ) {}

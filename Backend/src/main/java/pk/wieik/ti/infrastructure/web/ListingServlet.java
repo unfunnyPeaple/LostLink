@@ -14,10 +14,14 @@ import java.io.IOException;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class ListingServlet extends ApiServlet {
     private final ListingService listingService;
     private final BearerAuth auth;
+
+    private static final Pattern ID_PATH = Pattern.compile("^/([0-9a-fA-F-]{36})$");
 
     private record AddListingRequest(
             ListingType type,
@@ -28,7 +32,8 @@ public class ListingServlet extends ApiServlet {
             String description,
             String photo,
             Double latitude,
-            Double longitude
+            Double longitude,
+            String contact
     ) {}
     private record UpdateListingRequest(
             UUID id,
@@ -42,7 +47,8 @@ public class ListingServlet extends ApiServlet {
             String photo,
             Double latitude,
             Double longitude,
-            Boolean removeLocation
+            Boolean removeLocation,
+            String contact
     ) {}
     private record DeleteListingRequest(UUID id) {};
 
@@ -53,7 +59,15 @@ public class ListingServlet extends ApiServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        switch (route(req)) {
+        String path = route(req);
+
+        Matcher idMatch = ID_PATH.matcher(path);
+        if (idMatch.matches()) {
+            getListingDetails(req, resp, UUID.fromString(idMatch.group(1)));
+            return;
+        }
+
+        switch (path) {
             case "/" -> getAllListings(req, resp);
             case "/my" -> getAllUserListings(req, resp);
             default -> throw unknownEndpoint(req);
@@ -124,6 +138,14 @@ public class ListingServlet extends ApiServlet {
         ok(resp, listingService.findAllByAuthorId(userId));
     }
 
+    // details - contact only for logged users
+    private void getListingDetails(HttpServletRequest req, HttpServletResponse resp, UUID listingId) throws IOException {
+
+
+        UUID viewerId = auth.optionalUserId(req).orElse(null);
+        ok(resp, listingService.getDetails(listingId, viewerId));
+    }
+
     // Helpers
     private CreateListingParams toCreateListingParams(AddListingRequest request, UUID userID) {
         Instant date;
@@ -143,7 +165,8 @@ public class ListingServlet extends ApiServlet {
                 required(userID, "authorId"),
                 request.photo(),
                 request.latitude(),
-                request.longitude()
+                request.longitude(),
+                request.contact()
         );
     }
 
@@ -168,7 +191,8 @@ public class ListingServlet extends ApiServlet {
                 request.photo(),
                 request.latitude(),
                 request.longitude(),
-                Boolean.TRUE.equals(request.removeLocation())
+                Boolean.TRUE.equals(request.removeLocation()),
+                request.contact()
         );
     }
 
@@ -186,7 +210,8 @@ public class ListingServlet extends ApiServlet {
                 && request.photo() == null
                 && request.latitude() == null
                 && request.longitude() == null
-                && request.removeLocation() == null) {
+                && request.removeLocation() == null
+                && request.contact() == null) {
             throw HttpError.badRequest("Podaj co najmniej jedno pole do zmiany");
         }
     }

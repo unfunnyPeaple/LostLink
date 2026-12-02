@@ -24,5 +24,8 @@ CREATE TABLE IF NOT EXISTS listings (
     photo       TEXT,
     latitude    REAL CHECK (latitude BETWEEN -90 AND 90),
     longitude   REAL CHECK (longitude BETWEEN -180 AND 180),
+    contact     TEXT NOT NULL,
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL,
     CHECK ((latitude IS NULL) = (longitude IS NULL))
 );
