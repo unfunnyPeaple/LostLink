@@ -1046,6 +1046,230 @@ a {
   border-bottom: 1px solid var(--line);
 }
 
+/* ============ Formularz: zdjęcie i mapa ============ */
+.photo-input__drop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 110px;
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.photo-input__drop:hover,
+.photo-input__drop:focus-within {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.photo-input__drop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.photo-input__preview {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.photo-input__preview img {
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.location-field {
+  display: grid;
+  gap: 10px;
+}
+
+.location-field__search {
+  position: relative;
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--white);
+}
+
+.location-field__search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.listing-form__field .location-field__search input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+
+.location-field__search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.location-field__search-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--white);
+}
+
+.location-field__search-btn:disabled {
+  background: var(--bg);
+  color: var(--muted);
+  cursor: default;
+}
+
+.location-field__results {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 10;
+  display: grid;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--white);
+  box-shadow: 0 12px 32px rgb(16 18 54 / 0.14);
+  list-style: none;
+}
+
+.location-field__results button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.location-field__results button:hover,
+.location-field__results button:focus-visible {
+  background: var(--accent-soft);
+  color: var(--accent);
+  outline: none;
+}
+
+.location-field__results span {
+  display: grid;
+  gap: 2px;
+}
+
+.location-field__results strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.location-field__results small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.location-field__message {
+  margin: 0;
+  color: var(--lost);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.location-field__map {
+  position: relative;
+  isolation: isolate;
+}
+
+.location-field__leaflet {
+  height: 300px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  cursor: crosshair;
+}
+
+.location-field__hint {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  max-width: calc(100% - 64px);
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(16 18 54 / 0.82);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.location-field__status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.location-field__status-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.location-field__status-ok::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.map-pin {
+  cursor: grab;
+}
+
+.map-pin span {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--white);
+  border-radius: 50% 50% 50% 0;
+  background: var(--accent);
+  box-shadow: 0 3px 8px rgb(16 18 54 / 0.35);
+  transform: rotate(-45deg);
+}
+
+
+
 /* ============ Responsywność ============ */
 
 /* Tablet: 2 kolumny kart */
@@ -1164,5 +1388,15 @@ a {
   }
   .site-footer__links {
     font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .location-field__search-label {
+    display: none;
+  }
+
+  .location-field__leaflet {
+    height: 260px;
   }
 }

@@ -9,6 +9,19 @@ export function setToken(token) {
     else localStorage.removeItem(TOKEN_KEY);
 }
 
+export async function uploadPhoto(blob) {
+    const headers = { "Content-Type": blob.type };
+    const token = getToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    const response = await fetch("/api/photos", { method: "POST", headers, body: blob });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+        throw new Error(data?.error ?? `Błąd ${response.status}`);
+    }
+    return data.url;
+}
+
 export async function api(method, path, body) {
     const headers = {};
     const token = getToken();
@@ -34,4 +47,6 @@ export async function api(method, path, body) {
         throw new Error(data?.error ?? `Błąd ${response.status}`);
     }
     return data;
+
+
 }
