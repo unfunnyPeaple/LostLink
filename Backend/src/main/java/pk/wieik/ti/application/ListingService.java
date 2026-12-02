@@ -13,6 +13,7 @@ import pk.wieik.ti.domain.model.User;
 import pk.wieik.ti.domain.port.ListingRepository;
 import pk.wieik.ti.domain.port.UserRepository;
 import java.time.Instant;
+import java.time.Duration;
 
 
 import java.util.List;
@@ -28,6 +29,7 @@ public class ListingService {
     private static final int MAX_LOCATION = 200;
     private static final int MAX_DESCRIPTION = 2000;
     private static final int MAX_CONTACT = 300;
+    private static final Duration CLOCK_TOLERANCE = Duration.ofMinutes(5);
 
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
@@ -52,7 +54,7 @@ public class ListingService {
                 listingParams.category(),
                 requireText(listingParams.title(), MAX_TITLE, "Tytuł"),
                 requireText(listingParams.location(), MAX_LOCATION, "Miejsce"),
-                listingParams.date(),
+                requirePastDate(listingParams.date()),
                 requireText(listingParams.description(), MAX_DESCRIPTION, "Opis"),
                 listingParams.authorId(),
                 normalizePhoto(listingParams.photo()),
@@ -81,6 +83,8 @@ public class ListingService {
         String contact = params.contact() != null
                 ? requireText(params.contact(), MAX_CONTACT, "Kontakt") : existingListing.contact();
 
+        Instant date = params.date() != null ? requirePastDate(params.date()) : existingListing.date();
+
         boolean coordinatesChanged = params.latitude() != null || params.longitude() != null;
         if (params.removeLocation() && coordinatesChanged) {
             throw new ValidationException("Nie można jednocześnie ustawić i usunąć punktu");
@@ -99,7 +103,7 @@ public class ListingService {
                 params.category() != null ? params.category() : existingListing.category(),
                 title,
                 location,
-                params.date() != null ? params.date() : existingListing.date(),
+                date,
                 description,
                 existingListing.authorId(),
                 photo,
@@ -201,6 +205,11 @@ public class ListingService {
         return trimmed;
     }
 
-
+    private static Instant requirePastDate(Instant date) {
+        if (date.isAfter(Instant.now().plus(CLOCK_TOLERANCE))) {
+            throw new ValidationException("Data zgubienia lub znalezienia nie może być z przyszłości");
+        }
+        return date;
+    }
 
 }
