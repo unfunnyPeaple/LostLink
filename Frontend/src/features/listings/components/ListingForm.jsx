@@ -53,6 +53,7 @@ export default function ListingForm({
 
     const shownPhoto = previewUrl || values.photo;
     const originalDate = localDateParts(listing?.date);
+    const today = localDateParts(null).date;
     const categories = CATEGORIES.filter(({ id }) => id !== "ALL");
     const types = LISTING_TYPES.filter(({ id }) => id !== "ALL");
 
@@ -86,6 +87,11 @@ export default function ListingForm({
         const selectedDate = new Date(`${values.date}T${values.time || "00:00"}:00`);
         if (Number.isNaN(selectedDate.getTime())) {
             setFormError("Wybierz prawidłową datę.");
+            return;
+        }
+
+        if (selectedDate > new Date()) {
+            setFormError("Data nie może być z przyszłości.");
             return;
         }
 
@@ -238,6 +244,7 @@ export default function ListingForm({
                             <input
                                 type="date"
                                 value={values.date}
+                                max={today}
                                 required
                                 onChange={(event) => updateValue("date", event.target.value)}
                             />
