@@ -28,3 +28,9 @@ export const LISTING_STATUS_OPTIONS = [
     { id: "PICKUP", label: "W trakcie odbioru" },
     { id: "RETURNED", label: "Zakończone" },
 ];
+
+export const TIME_RANGES = [
+    { id: "ALL", label: "Cały czas", days: null },
+    { id: "7", label: "Ostatnie 7 dni", days: 7 },
+    { id: "30", label: "Ostatnie 30 dni", days: 30 },
+];
