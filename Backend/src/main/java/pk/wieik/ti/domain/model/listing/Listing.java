@@ -7,7 +7,7 @@ public record Listing(
         UUID id,
         ListingType type,
         ListingStatus status,
-        ListingCategory category,
+        String category,
         String title,
         String location,
         Instant date,

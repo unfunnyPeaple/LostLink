@@ -41,7 +41,7 @@ public class AppListener implements ServletContextListener {
         AccessGuard accessGuard = new AccessGuard(userRepository);
         AuthService authService = new AuthService(userRepository, passwordHasher, tokenService);
         UserService userService = new UserService(userRepository, accessGuard);
-        ListingService listingService = new ListingService(listingRepository, userRepository, accessGuard);
+        ListingService listingService = new ListingService(listingRepository, userRepository, categoryRepository, accessGuard);
         PhotoService photoService = new PhotoService(photoStorage, accessGuard);
         CategoryService categoryService = new CategoryService(categoryRepository, accessGuard);
 

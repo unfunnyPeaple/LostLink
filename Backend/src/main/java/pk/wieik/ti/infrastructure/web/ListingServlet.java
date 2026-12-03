@@ -6,7 +6,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import pk.wieik.ti.application.ListingService;
 import pk.wieik.ti.application.command.CreateListingParams;
 import pk.wieik.ti.application.command.UpdateListingParams;
-import pk.wieik.ti.domain.model.listing.ListingCategory;
 import pk.wieik.ti.domain.model.listing.ListingStatus;
 import pk.wieik.ti.domain.model.listing.ListingType;
 
@@ -21,11 +20,12 @@ public class ListingServlet extends ApiServlet {
     private final ListingService listingService;
     private final BearerAuth auth;
 
-    private static final Pattern ID_PATH = Pattern.compile("^/([0-9a-fA-F-]{36})$");
+    private static final Pattern ID_PATH = Pattern.compile(
+            "^/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$");
 
     private record AddListingRequest(
             ListingType type,
-            ListingCategory category,
+            String category,
             String title,
             String location,
             String date,
@@ -39,7 +39,7 @@ public class ListingServlet extends ApiServlet {
             UUID id,
             ListingType type,
             ListingStatus status,
-            ListingCategory category,
+            String category,
             String title,
             String location,
             String date,

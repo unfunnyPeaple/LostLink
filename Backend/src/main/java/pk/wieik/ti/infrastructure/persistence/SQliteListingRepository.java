@@ -2,7 +2,6 @@ package pk.wieik.ti.infrastructure.persistence;
 
 import pk.wieik.ti.application.dto.ListingDto;
 import pk.wieik.ti.domain.model.listing.Listing;
-import pk.wieik.ti.domain.model.listing.ListingCategory;
 import pk.wieik.ti.domain.model.listing.ListingStatus;
 import pk.wieik.ti.domain.model.listing.ListingType;
 import pk.wieik.ti.domain.port.ListingRepository;
@@ -44,7 +43,7 @@ public class SQliteListingRepository implements ListingRepository {
                 listing.id().toString(),
                 listing.type().name(),
                 listing.status().name(),
-                listing.category().name(),
+                listing.category(),
                 listing.title(),
                 listing.location(),
                 listing.date().toString(),
@@ -67,7 +66,7 @@ public class SQliteListingRepository implements ListingRepository {
                         + "latitude = ?, longitude = ?, contact = ?, updated_at = ? WHERE id = ?",
                 listing.type().name(),
                 listing.status().name(),
-                listing.category().name(),
+                listing.category(),
                 listing.title(),
                 listing.location(),
                 listing.date().toString(),
@@ -111,7 +110,7 @@ public class SQliteListingRepository implements ListingRepository {
                 UUID.fromString(rs.getString("id")),
                 ListingType.valueOf(rs.getString("type")),
                 ListingStatus.valueOf(rs.getString("status")),
-                ListingCategory.valueOf(rs.getString("category")),
+                rs.getString("category"),
                 rs.getString("title"),
                 rs.getString("location"),
                 Instant.parse(rs.getString("date")),
@@ -131,7 +130,7 @@ public class SQliteListingRepository implements ListingRepository {
                 UUID.fromString(rs.getString("id")),
                 ListingType.valueOf(rs.getString("type")),
                 ListingStatus.valueOf(rs.getString("status")),
-                ListingCategory.valueOf(rs.getString("category")),
+                rs.getString("category"),
                 rs.getString("title"),
                 rs.getString("location"),
                 Instant.parse(rs.getString("date")),

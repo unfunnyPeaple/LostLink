@@ -10,6 +10,7 @@ import pk.wieik.ti.domain.exception.ValidationException;
 import pk.wieik.ti.domain.model.listing.Listing;
 import pk.wieik.ti.domain.model.listing.ListingStatus;
 import pk.wieik.ti.domain.model.User;
+import pk.wieik.ti.domain.port.CategoryRepository;
 import pk.wieik.ti.domain.port.ListingRepository;
 import pk.wieik.ti.domain.port.UserRepository;
 import java.time.Instant;
@@ -17,6 +18,7 @@ import java.time.Duration;
 
 
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -33,11 +35,13 @@ public class ListingService {
 
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
+    private final CategoryRepository categoryRepository;
     private final AccessGuard accessGuard;
 
-    public ListingService(ListingRepository listingRepository, UserRepository userRepository, AccessGuard accessGuard) {
+    public ListingService(ListingRepository listingRepository, UserRepository userRepository, CategoryRepository categoryRepository, AccessGuard accessGuard) {
         this.listingRepository = listingRepository;
         this.userRepository = userRepository;
+        this.categoryRepository = categoryRepository;
         this.accessGuard = accessGuard;
     }
 
@@ -54,7 +58,7 @@ public class ListingService {
                 UUID.randomUUID(),
                 listingParams.type(),
                 ListingStatus.ACTIVE,
-                listingParams.category(),
+                requireCategory(listingParams.category()),
                 requireText(listingParams.title(), MAX_TITLE, "Tytuł"),
                 requireText(listingParams.location(), MAX_LOCATION, "Miejsce"),
                 requirePastDate(listingParams.date()),
@@ -103,7 +107,7 @@ public class ListingService {
                 existingListing.id(),
                 params.type() != null ? params.type() : existingListing.type(),
                 params.status() != null ? params.status() : existingListing.status(),
-                params.category() != null ? params.category() : existingListing.category(),
+                params.category() != null ? requireCategory(params.category()) : existingListing.category(),
                 title,
                 location,
                 date,
@@ -208,6 +212,14 @@ public class ListingService {
                     "Pole „" + fieldLabel + "” może mieć maksymalnie " + maxLength + " znaków");
         }
         return trimmed;
+    }
+
+    private String requireCategory(String code) {
+        String normalizedCode = code.trim().toUpperCase(Locale.ROOT);
+        if (categoryRepository.findByCode(normalizedCode).isEmpty()) {
+            throw new ValidationException("Nieznana kategoria: " + code);
+        }
+        return normalizedCode;
     }
 
     private static Instant requirePastDate(Instant date) {

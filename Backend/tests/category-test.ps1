@@ -195,18 +195,33 @@ Test-Api "Zmiana na nazwę innej kategorii" 409 POST "/api/categories/rename" @{
 Test-Api "Pusta nazwa"                     400 POST "/api/categories/rename" @{ code = $code; name = "" }        -Token $admin
 Test-Api "Nieistniejąca kategoria"         404 POST "/api/categories/rename" @{ code = "NIE_MA_TAKIEJ"; name = "X $letters" } -Token $admin
 
-Section "7. Usuwanie"
+Section "7. Ogłoszenia korzystają z kategorii z tabeli"
+$listingBody = @{
+    type = "FOUND"; category = $code.ToLower(); title = "Rower testowy"; location = "Kraków"
+    date = $yesterday; description = "Test kategorii z tabeli"; contact = "123 456 789"
+}
+$newListing = (Test-Api "Ogłoszenie w nowej kategorii admina" 200 POST "/api/listings/add" $listingBody -Token $user -PassThru).Json
+Test-True "Kategoria zapisana wielkimi literami" ($newListing.category -ceq $code)
+$listingBody.category = "NIE_MA_TAKIEJ"
+Test-Api "Ogłoszenie w nieznanej kategorii"   400 POST "/api/listings/add"    $listingBody -Token $user
+Test-Api "Edycja na nieznaną kategorię"       400 PUT  "/api/listings/update" @{ id = $newListing.id; category = "NIE_MA_TAKIEJ" } -Token $user
+Test-Api "Edycja na istniejącą kategorię"     200 PUT  "/api/listings/update" @{ id = $newListing.id; category = "OTHER" }        -Token $user
+Test-Api "Edycja z powrotem na nową"          200 PUT  "/api/listings/update" @{ id = $newListing.id; category = $code }          -Token $user
+
+Section "8. Usuwanie"
 Test-Api "Ogłoszenie w kategorii KEYS" 200 POST "/api/listings/add" @{
     type = "FOUND"; category = "KEYS"; title = "Klucze testowe"; location = "Kraków"
     date = $yesterday; description = "Test kategorii"; contact = "123 456 789"
 } -Token $user
 Test-Api "Usunięcie używanej (KEYS)"   409 DELETE "/api/categories/delete" @{ code = "KEYS" }  -Token $admin
+Test-Api "Usunięcie nowej, użytej"      409 DELETE "/api/categories/delete" @{ code = $code }   -Token $admin
+Test-Api "Usunięcie ogłoszenia z nowej" 200 DELETE "/api/listings/delete" @{ id = $newListing.id } -Token $user
 Test-Api "Usunięcie nowej kategorii"   204 DELETE "/api/categories/delete" @{ code = $code }   -Token $admin
 Test-Api "Ponowne usunięcie"           404 DELETE "/api/categories/delete" @{ code = $code }   -Token $admin
 $list = (Invoke-Api GET "/api/categories/").Json
 Test-True "Kategorii nie ma na liście" (-not ($list | Where-Object code -eq $code))
 
-Section "8. Sprzątanie"
+Section "9. Sprzątanie"
 $users = (Invoke-Api GET "/api/users" -Token $admin).Json
 $userId = ($users | Where-Object email -eq $userEmail).id
 Test-Api "Usunięcie użytkownika (razem z ogłoszeniem)" 204 DELETE "/api/users/delete" @{ id = $userId } -Token $admin
