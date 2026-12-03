@@ -13,9 +13,7 @@ export default function Header({ me }) {
 
                 <nav className="site-nav" aria-label="Główna nawigacja">
                     <Link to="/#ogloszenia">Ogłoszenia</Link>
-                    <a href="#" className="is-disabled" title="Mapa będzie później" onClick={(e) => e.preventDefault()}>
-                        Mapa
-                    </a>
+                    <Link to="/mapa">Mapa</Link>
                     {me && <Link to="/myListings">Moje ogłoszenia</Link>}
                 </nav>
 

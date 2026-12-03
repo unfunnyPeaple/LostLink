@@ -151,3 +151,24 @@ export function LogoMark({ size = 32 }) {
         </span>
     );
 }
+
+export const ShareIcon = (p) => (
+    <Icon {...p}>
+        <circle cx="18" cy="5" r="2.5" />
+        <circle cx="6" cy="12" r="2.5" />
+        <circle cx="18" cy="19" r="2.5" />
+        <path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" />
+    </Icon>
+);
+
+export const FlagIcon = (p) => (
+    <Icon {...p}>
+        <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+    </Icon>
+);
+
+export const PencilIcon = (p) => (
+    <Icon {...p}>
+        <path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />
+    </Icon>
+);

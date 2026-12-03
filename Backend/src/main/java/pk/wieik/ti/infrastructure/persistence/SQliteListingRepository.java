@@ -18,10 +18,9 @@ public class SQliteListingRepository implements ListingRepository {
     private static final String TABLE_NAME = "listings";
     private static final String AUTHOR_NAME_COLUMN = "display_name";
     private static final String COLUMNS =
-            "id, type, status, category, title, location, date, description, author_id, photo";
+            "id, type, status, category, title, location, date, description, author_id, photo, latitude, longitude, contact, created_at, updated_at" ;
     private static final String COLUMNS_SELECT_WITH_AUTHOR =
-            "listings.id, type, status, category, title, location, date, description, photo, " + AUTHOR_NAME_COLUMN;
-
+            "listings.id, type, status, category, title, location, date, description, photo,  latitude, longitude,  " + AUTHOR_NAME_COLUMN;
 
     private final Jdbc jdbc;
 
@@ -41,7 +40,7 @@ public class SQliteListingRepository implements ListingRepository {
     @Override
     public void save(Listing listing) {
         jdbc.update(
-                "INSERT INTO " + TABLE_NAME + " (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO " + TABLE_NAME + " (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 listing.id().toString(),
                 listing.type().name(),
                 listing.status().name(),
@@ -51,7 +50,12 @@ public class SQliteListingRepository implements ListingRepository {
                 listing.date().toString(),
                 listing.description(),
                 listing.authorId().toString(),
-                listing.photo()
+                listing.photo(),
+                listing.latitude(),
+                listing.longitude(),
+                listing.contact(),
+                listing.createdAt().toString(),
+                listing.updatedAt().toString()
         );
     }
 
@@ -59,7 +63,8 @@ public class SQliteListingRepository implements ListingRepository {
     public boolean update(Listing listing) {
         int updatedRows = jdbc.update(
                 "UPDATE " + TABLE_NAME + " SET type = ?, status = ?, category = ?, title = ?, "
-                        + "location = ?, date = ?, description = ?, author_id = ?, photo = ? WHERE id = ?",
+                        + "location = ?, date = ?, description = ?, author_id = ?, photo = ?, "
+                        + "latitude = ?, longitude = ?, contact = ?, updated_at = ? WHERE id = ?",
                 listing.type().name(),
                 listing.status().name(),
                 listing.category().name(),
@@ -69,6 +74,10 @@ public class SQliteListingRepository implements ListingRepository {
                 listing.description(),
                 listing.authorId().toString(),
                 listing.photo(),
+                listing.latitude(),
+                listing.longitude(),
+                listing.contact(),
+                listing.updatedAt().toString(),
                 listing.id().toString()
         );
         return updatedRows == 1;
@@ -108,7 +117,12 @@ public class SQliteListingRepository implements ListingRepository {
                 Instant.parse(rs.getString("date")),
                 rs.getString("description"),
                 UUID.fromString(rs.getString("author_id")),
-                rs.getString("photo")
+                rs.getString("photo"),
+                nullableDouble(rs, "latitude"),
+                nullableDouble(rs, "longitude"),
+                rs.getString("contact"),
+                Instant.parse(rs.getString("created_at")),
+                Instant.parse(rs.getString("updated_at"))
         );
     }
 
@@ -123,7 +137,14 @@ public class SQliteListingRepository implements ListingRepository {
                 Instant.parse(rs.getString("date")),
                 rs.getString("description"),
                 rs.getString("photo"),
+                nullableDouble(rs, "latitude"),
+                nullableDouble(rs, "longitude"),
                 rs.getString("display_name")
         );
+    }
+
+    private static Double nullableDouble(ResultSet rs, String column) throws SQLException {
+        double value = rs.getDouble(column);
+        return rs.wasNull() ? null : value;
     }
 }

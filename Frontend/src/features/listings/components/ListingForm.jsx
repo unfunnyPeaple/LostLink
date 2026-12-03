@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { uploadPhoto } from "../../../lib/api";
+import { shrinkImage } from "../../../utils/image";
+import LocationPicker from "./LocationPicker";
 import { Link } from "react-router-dom";
 import { CATEGORIES, LISTING_TYPES } from "../constants";
 
@@ -23,6 +26,11 @@ function initialValues(listing) {
         date: dateParts.date,
         time: dateParts.time,
         description: listing?.description ?? "",
+        photo: listing?.photo ?? "",
+        coords: listing?.latitude != null
+            ? { latitude: listing.latitude, longitude: listing.longitude }
+            : null,
+        contact: listing?.contact ?? "",
     };
 }
 
@@ -35,13 +43,41 @@ export default function ListingForm({
 }) {
     const [values, setValues] = useState(() => initialValues(listing));
     const [formError, setFormError] = useState("");
+    const [photoFile, setPhotoFile] = useState(null);
+    const [uploading, setUploading] = useState(false);
+
+    const previewUrl = useMemo(() => (photoFile ? URL.createObjectURL(photoFile) : ""), [photoFile]);
+    useEffect(() => () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+    }, [previewUrl]);
+
+    const shownPhoto = previewUrl || values.photo;
     const originalDate = localDateParts(listing?.date);
+    const today = localDateParts(null).date;
     const categories = CATEGORIES.filter(({ id }) => id !== "ALL");
     const types = LISTING_TYPES.filter(({ id }) => id !== "ALL");
 
     function updateValue(field, value) {
         setValues((current) => ({ ...current, [field]: value }));
         setFormError("");
+    }
+
+    async function handlePhotoChange(event) {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file) return;
+
+        try {
+            setPhotoFile(await shrinkImage(file));
+            setFormError("");
+        } catch {
+            setFormError("Nie udało się wczytać tego zdjęcia.");
+        }
+    }
+
+    function clearPhoto() {
+        setPhotoFile(null);
+        updateValue("photo", "");
     }
 
     async function handleSubmit(event) {
@@ -54,6 +90,26 @@ export default function ListingForm({
             return;
         }
 
+        if (selectedDate > new Date()) {
+            setFormError("Data nie może być z przyszłości.");
+            return;
+        }
+
+        let photo = values.photo;
+        if (photoFile) {
+            setUploading(true);
+            try {
+                photo = await uploadPhoto(photoFile);
+                setPhotoFile(null);
+                updateValue("photo", photo);
+            } catch (requestError) {
+                setFormError(requestError.message);
+                return;
+            } finally {
+                setUploading(false);
+            }
+        }
+
         const date = selectedDate.toISOString();
         const fields = {
             type: values.type,
@@ -62,6 +118,10 @@ export default function ListingForm({
             location: values.location.trim(),
             date,
             description: values.description.trim(),
+            contact: values.contact.trim(),
+            photo: photo || null,
+            latitude: values.coords?.latitude ?? null,
+            longitude: values.coords?.longitude ?? null,
         };
 
         if (!isEditing) {
@@ -70,11 +130,21 @@ export default function ListingForm({
         }
 
         const changes = { id: listing.id };
-        for (const field of ["type", "category", "title", "location", "description"]) {
+        for (const field of ["type", "category", "title", "location", "description", "contact"]) {
             if (fields[field] !== listing[field]) changes[field] = fields[field];
         }
         if (values.date !== originalDate.date || values.time !== originalDate.time) {
             changes.date = date;
+        }
+        if (fields.photo !== (listing.photo ?? null)) {
+            changes.photo = fields.photo ?? "";
+        }
+        if (!values.coords && listing.latitude != null) {
+            changes.removeLocation = true;
+        } else if (fields.latitude !== null
+            && (fields.latitude !== listing.latitude || fields.longitude !== listing.longitude)) {
+            changes.latitude = fields.latitude;
+            changes.longitude = fields.longitude;
         }
 
         if (Object.keys(changes).length === 1) {
@@ -141,26 +211,40 @@ export default function ListingForm({
                             onChange={(event) => updateValue("title", event.target.value)}
                         />
                     </label>
+
+                    <div className="listing-form__field">
+                        Zdjęcie (opcjonalnie)
+                        {shownPhoto ? (
+                            <div className="photo-input__preview">
+                                <img src={shownPhoto} alt="Podgląd zdjęcia" />
+                                <button type="button" className="link-btn" onClick={clearPhoto}>
+                                    Usuń zdjęcie
+                                </button>
+                            </div>
+                        ) : (
+                            <label className="photo-input__drop">
+                                <input type="file" accept="image/*" onChange={handlePhotoChange} />
+                                Wybierz zdjęcie
+                            </label>
+                        )}
+                    </div>
                 </section>
 
                 <section className="listing-form__section">
                     <h2><span>3.</span> Gdzie i kiedy?</h2>
-                    <label className="listing-form__field">
-                        Miejsce
-                        <input
-                            type="text"
-                            value={values.location}
-                            placeholder="Podaj miejsce"
-                            required
-                            onChange={(event) => updateValue("location", event.target.value)}
-                        />
-                    </label>
+                    <LocationPicker
+                        location={values.location}
+                        onLocationChange={(location) => updateValue("location", location)}
+                        value={values.coords}
+                        onChange={(coords) => updateValue("coords", coords)}
+                    />
                     <div className="listing-form__fields listing-form__fields--two-col">
                         <label className="listing-form__field">
                             Data
                             <input
                                 type="date"
                                 value={values.date}
+                                max={today}
                                 required
                                 onChange={(event) => updateValue("date", event.target.value)}
                             />
@@ -182,20 +266,37 @@ export default function ListingForm({
                         Opis
                         <textarea
                             value={values.description}
-                            placeholder="Opisz okoliczności i wygląd przedmiotu. Możesz dodać informacje kontaktowe."
+                            placeholder="Opisz okoliczności i wygląd przedmiotu."
+                            maxLength={2000}
                             required
                             onChange={(event) => updateValue("description", event.target.value)}
+                        />
+                    </label>
+                    <label className="listing-form__field">
+                        {values.type === "FOUND" ? "Odbiór i kontakt" : "Kontakt"}
+                        <span>Widoczne tylko dla zalogowanych użytkowników.</span>
+                        <textarea
+                            className="listing-form__contact"
+                            value={values.contact}
+                            placeholder={values.type === "FOUND"
+                                ? "Np. „Rzecz jest u mnie. Napisz SMS: 600 123 456 – umówimy się na odbiór.”"
+                                : "Np. „Jeśli coś wiesz, napisz na jan.kowalski@example.com”"}
+                            maxLength={300}
+                            required
+                            onChange={(event) => updateValue("contact", event.target.value)}
                         />
                     </label>
                 </section>
 
                 <div className="listing-form__actions">
-                    <button className="btn btn--primary" type="submit" disabled={saving}>
-                        {saving
-                            ? "Zapisywanie..."
-                            : isEditing
-                                ? "Zapisz zmiany"
-                                : "Opublikuj ogłoszenie"}
+                    <button className="btn btn--primary" type="submit" disabled={saving || uploading}>
+                        {uploading
+                            ? "Wysyłanie zdjęcia..."
+                            : saving
+                                ? "Zapisywanie..."
+                                : isEditing
+                                    ? "Zapisz zmiany"
+                                    : "Opublikuj ogłoszenie"}
                     </button>
                 </div>
             </form>

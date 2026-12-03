@@ -146,7 +146,9 @@ export default function MyListingsPage() {
                                     <Icon size={18} />
                                 </span>
                                 <div className="my-listing__info">
-                                    <h2 className="my-listing__title">{listing.title}</h2>
+                                    <h2 className="my-listing__title">
+                                        <Link to={`/listings/${listing.id}`}>{listing.title}</Link>
+                                    </h2>
                                     <p className="my-listing__meta">
                                         {listing.location}
                                         {listing.date ? `, dodano ${formatListingDate(listing.date)}` : ""}

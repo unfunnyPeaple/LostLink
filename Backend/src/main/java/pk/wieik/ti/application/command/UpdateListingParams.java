@@ -14,5 +14,9 @@ public record UpdateListingParams(
         String location,
         Instant date,
         String description,
-        String photo
+        String photo,
+        Double latitude,
+        Double longitude,
+        boolean removeLocation,
+        String contact
 ) {}
