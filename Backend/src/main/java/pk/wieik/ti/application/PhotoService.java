@@ -22,12 +22,15 @@ public class PhotoService {
     private static final Pattern FILE_NAME = Pattern.compile("^[0-9a-f-]{36}\\.(jpg|png|webp)$");
 
     private final PhotoStorage photoStorage;
+    private final AccessGuard accessGuard;
 
-    public PhotoService (PhotoStorage photoStorage){
+    public PhotoService (PhotoStorage photoStorage, AccessGuard accessGuard){
         this.photoStorage= photoStorage;
+        this.accessGuard = accessGuard;
     }
 
     public PhotoDto upload(UUID currentUserId, byte[] content, String contentType) {
+        accessGuard.requireActiveUser(currentUserId);
         String extension = contentType == null ? null : EXTENSIONS.get(contentType);
         if (extension == null) {
             throw new ValidationException("Dozwolone formaty: JPG, PNG, WEBP");

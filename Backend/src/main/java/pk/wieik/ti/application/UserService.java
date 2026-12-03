@@ -18,22 +18,24 @@ public class UserService {
     private static final Logger LOG = Logger.getLogger(UserService.class.getName());
 
     private final UserRepository userRepository;
+    private final AccessGuard accessGuard;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, AccessGuard accessGuard) {
         this.userRepository = userRepository;
+        this.accessGuard = accessGuard;
     }
 
     public UserDto getCurrentUser(UUID currentUserId) {
-        return UserDto.from(loadActiveUser(currentUserId));
+        return UserDto.from(accessGuard.requireActiveUser(currentUserId));
     }
 
     public List<UserDto> findAll(UUID currentUserId) {
-        requireAdmin(currentUserId);
+        accessGuard.requireAdmin(currentUserId);
         return userRepository.findAll().stream().map(UserDto::from).toList();
     }
 
     public UserDto setBlocked(UUID currentUserId, UUID userId, boolean blocked) {
-        requireAdmin(currentUserId);
+        accessGuard.requireAdmin(currentUserId);
         requireNotSelf(currentUserId, userId, "zablokować");
         requireExists(userId);
 
@@ -43,7 +45,7 @@ public class UserService {
     }
 
     public UserDto changeRole(UUID currentUserId, UUID userId, UserRole role) {
-        requireAdmin(currentUserId);
+        accessGuard.requireAdmin(currentUserId);
         requireNotSelf(currentUserId, userId, "zmienić roli");
         requireExists(userId);
 
@@ -53,28 +55,12 @@ public class UserService {
     }
 
     public void delete(UUID currentUserId, UUID userId) {
-        requireAdmin(currentUserId);
+        accessGuard.requireAdmin(currentUserId);
         requireNotSelf(currentUserId, userId, "usunąć");
         requireExists(userId);
 
         userRepository.delete(userId);
         LOG.info("Admin " + currentUserId + " usunął użytkownika " + userId);
-    }
-
-    /** Konto wykonujące akcję: musi istnieć i nie może być zablokowane. */
-    private User loadActiveUser(UUID userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new UnauthorizedException("Konto nie istnieje"));
-        if (user.blocked()) {
-            throw new ForbiddenException("Konto jest zablokowane");
-        }
-        return user;
-    }
-
-    private void requireAdmin(UUID currentUserId) {
-        if (loadActiveUser(currentUserId).role() != UserRole.ADMIN) {
-            throw new ForbiddenException("Wymagane uprawnienia administratora");
-        }
     }
 
     private static void requireNotSelf(UUID currentUserId, UUID userId, String action) {

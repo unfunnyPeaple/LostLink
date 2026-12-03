@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS listings (
     location    TEXT NOT NULL,
     date        TEXT NOT NULL,
     description TEXT NOT NULL,
-    author_id   TEXT NOT NULL REFERENCES users(id),
+    author_id   TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     photo       TEXT,
     latitude    REAL CHECK (latitude BETWEEN -90 AND 90),
     longitude   REAL CHECK (longitude BETWEEN -180 AND 180),

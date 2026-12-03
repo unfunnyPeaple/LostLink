@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Testy API LostLink: rejestracja, logowanie, token, uprawnienia i akcje admina.
 
@@ -8,10 +8,10 @@
     Każde uruchomienie tworzy nowego użytkownika testowego (e-mail z godziną) i na końcu go usuwa.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File tests\api-test.ps1
+    powershell -ExecutionPolicy Bypass -File tests\user-test.ps1
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File tests\api-test.ps1 -BaseUrl http://localhost:9090
+    powershell -ExecutionPolicy Bypass -File tests\user-test.ps1 -BaseUrl http://localhost:9090
 #>
 param(
     [string]$BaseUrl = "http://localhost:8080",
@@ -124,7 +124,7 @@ Require $adminPassword "ADMIN_PASSWORD w .env"
 
 $suffix = Get-Date -Format "HHmmss"
 $annaEmail = "anna$suffix@test.pl"
-$annaPassword = "d"
+$annaPassword = "TestoweHaslo123"
 
 Write-Host "Testy API: $BaseUrl (użytkownik testowy: $annaEmail)" -ForegroundColor White
 
@@ -168,7 +168,7 @@ Require $adminId "id admina na liście"
 Section "6. Admin nie może działać na sobie"
 Test-Api "Blokada samego siebie"     403 POST "/api/users/block"  @{ id = $adminId; blocked = $true } -Token $admin
 Test-Api "Zmiana własnej roli"       403 POST "/api/users/role"   @{ id = $adminId; role = "USER" }   -Token $admin
-Test-Api "Usunięcie samego siebie"   403 POST "/api/users/delete" @{ id = $adminId }                  -Token $admin
+Test-Api "Usunięcie samego siebie"   403 DELETE "/api/users/delete" @{ id = $adminId }                  -Token $admin
 
 Section "7. Blokowanie"
 Test-Api "Zablokowanie Anny"               200 POST "/api/users/block" @{ id = $annaId; blocked = $true }  -Token $admin
@@ -191,9 +191,9 @@ Test-Api "Zły format UUID"         400 POST "/api/users/block" @{ id = "to-nie-
 Test-Api "Nieistniejący user"      404 POST "/api/users/block" @{ id = [guid]::NewGuid().ToString(); blocked = $true } -Token $admin
 
 Section "10. Usuwanie"
-Test-Api "Usunięcie Anny"          204 POST "/api/users/delete" @{ id = $annaId } -Token $admin
+Test-Api "Usunięcie Anny"          204 DELETE "/api/users/delete" @{ id = $annaId } -Token $admin
 Test-Api "Me usuniętej"            401 GET  "/api/users/me" -Token $anna
-Test-Api "Ponowne usunięcie"       404 POST "/api/users/delete" @{ id = $annaId } -Token $admin
+Test-Api "Ponowne usunięcie"       404 DELETE "/api/users/delete" @{ id = $annaId } -Token $admin
 
 # ---------------------------------------------------------------------------
 # Podsumowanie

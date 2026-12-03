@@ -33,10 +33,12 @@ public class ListingService {
 
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
+    private final AccessGuard accessGuard;
 
-    public ListingService(ListingRepository listingRepository, UserRepository userRepository) {
+    public ListingService(ListingRepository listingRepository, UserRepository userRepository, AccessGuard accessGuard) {
         this.listingRepository = listingRepository;
         this.userRepository = userRepository;
+        this.accessGuard = accessGuard;
     }
 
     public List<ListingDto> findAllByAuthorId(UUID authorId) {
@@ -44,6 +46,7 @@ public class ListingService {
     }
 
     public ListingDto addListing(CreateListingParams listingParams) {
+        accessGuard.requireActiveUser(listingParams.authorId());
         validateCoordinates(listingParams.latitude(), listingParams.longitude());
         Instant now = Instant.now();
 
@@ -165,6 +168,8 @@ public class ListingService {
     }
 
     private Listing requireOwnership(UUID listingId, UUID userId) {
+        accessGuard.requireActiveUser(userId);
+
         Listing listing = listingRepository.findByListingId(listingId).orElseThrow(
                 () -> new NotFoundException("Nie ma listingu o podanym id")
         );

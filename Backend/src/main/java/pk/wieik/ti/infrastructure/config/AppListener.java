@@ -5,10 +5,7 @@ import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import jakarta.servlet.http.HttpServlet;
-import pk.wieik.ti.application.AuthService;
-import pk.wieik.ti.application.ListingService;
-import pk.wieik.ti.application.PhotoService;
-import pk.wieik.ti.application.UserService;
+import pk.wieik.ti.application.*;
 import pk.wieik.ti.domain.port.*;
 import pk.wieik.ti.infrastructure.persistence.*;
 import pk.wieik.ti.infrastructure.security.JwtTokenService;
@@ -40,10 +37,11 @@ public class AppListener implements ServletContextListener {
         PhotoStorage photoStorage = new FileSystemPhotoStorage(config.dbPath().getParent().resolve("uploads"));
 
         // Serwisy
+        AccessGuard accessGuard = new AccessGuard(userRepository);
         AuthService authService = new AuthService(userRepository, passwordHasher, tokenService);
-        UserService userService = new UserService(userRepository);
-        ListingService listingService = new ListingService(listingRepository, userRepository);
-        PhotoService photoService = new PhotoService(photoStorage);
+        UserService userService = new UserService(userRepository, accessGuard);
+        ListingService listingService = new ListingService(listingRepository, userRepository, accessGuard);
+        PhotoService photoService = new PhotoService(photoStorage, accessGuard);
 
         authService.ensureAdminExists(config.adminEmail(), config.adminPassword());
 
