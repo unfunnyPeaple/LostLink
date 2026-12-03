@@ -35,6 +35,7 @@ public class AppListener implements ServletContextListener {
         TokenService tokenService = new JwtTokenService(config.jwtSecret(), config.jwtTtl());
         ListingRepository listingRepository = new SQliteListingRepository(jdbc);
         PhotoStorage photoStorage = new FileSystemPhotoStorage(config.dbPath().getParent().resolve("uploads"));
+        CategoryRepository categoryRepository = new SqliteCategoryRepository(jdbc);
 
         // Serwisy
         AccessGuard accessGuard = new AccessGuard(userRepository);
@@ -42,6 +43,7 @@ public class AppListener implements ServletContextListener {
         UserService userService = new UserService(userRepository, accessGuard);
         ListingService listingService = new ListingService(listingRepository, userRepository, accessGuard);
         PhotoService photoService = new PhotoService(photoStorage, accessGuard);
+        CategoryService categoryService = new CategoryService(categoryRepository, accessGuard);
 
         authService.ensureAdminExists(config.adminEmail(), config.adminPassword());
 
@@ -53,6 +55,7 @@ public class AppListener implements ServletContextListener {
         mount(ctx, "/api/users/*", new UsersServlet(bearerAuth, userService));
         mount(ctx, "/api/listings/*", new ListingServlet(listingService, bearerAuth));
         mount(ctx, "/api/photos/*", new PhotoServlet(photoService, bearerAuth));
+        mount(ctx, "/api/categories/*", new CategoryServlet(bearerAuth, categoryService));
 
         LOG.info("LostLink uruchomiony. Baza: " + config.dbPath() + ", ważność tokenu: " + config.jwtTtl().toMinutes() + " min");
     }
