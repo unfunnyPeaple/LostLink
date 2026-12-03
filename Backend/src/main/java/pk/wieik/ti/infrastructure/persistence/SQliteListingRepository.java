@@ -17,9 +17,9 @@ public class SQliteListingRepository implements ListingRepository {
     private static final String TABLE_NAME = "listings";
     private static final String AUTHOR_NAME_COLUMN = "display_name";
     private static final String COLUMNS =
-            "id, type, status, category, title, location, date, description, author_id, photo, latitude, longitude, contact, created_at, updated_at" ;
+            "id, type, status, category, title, location, date, description, author_id, photo, latitude, longitude, contact, created_at, updated_at, hidden_by_admin";
     private static final String COLUMNS_SELECT_WITH_AUTHOR =
-            "listings.id, type, status, category, title, location, date, description, photo,  latitude, longitude,  " + AUTHOR_NAME_COLUMN;
+            "listings.id, type, status, category, title, location, date, description, photo, latitude, longitude, hidden_by_admin, " + AUTHOR_NAME_COLUMN;
 
     private final Jdbc jdbc;
 
@@ -39,7 +39,7 @@ public class SQliteListingRepository implements ListingRepository {
     @Override
     public void save(Listing listing) {
         jdbc.update(
-                "INSERT INTO " + TABLE_NAME + " (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO " + TABLE_NAME + " (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 listing.id().toString(),
                 listing.type().name(),
                 listing.status().name(),
@@ -54,7 +54,8 @@ public class SQliteListingRepository implements ListingRepository {
                 listing.longitude(),
                 listing.contact(),
                 listing.createdAt().toString(),
-                listing.updatedAt().toString()
+                listing.updatedAt().toString(),
+                listing.hiddenByAdmin() ? 1 : 0
         );
     }
 
@@ -100,9 +101,22 @@ public class SQliteListingRepository implements ListingRepository {
     @Override
     public List<ListingDto> findAll() {
         return jdbc.query(
-                "SELECT " + COLUMNS_SELECT_WITH_AUTHOR + " AS display_name FROM " + TABLE_NAME + " INNER JOIN users ON users.id = listings.author_id",
+                "SELECT " + COLUMNS_SELECT_WITH_AUTHOR + " AS display_name FROM " + TABLE_NAME
+                + " INNER JOIN users ON users.id = listings.author_id WHERE hidden_by_admin = 0",
                 this::mapToDtoWithAuthor
         );
+    }
+
+    @Override
+    public List<Listing> findAllHidden() {
+        return jdbc.query("SELECT " + COLUMNS + " FROM " + TABLE_NAME + " WHERE hidden_by_admin = 1", this::map);
+    }
+
+    @Override
+    public boolean setHidden(UUID listingId, boolean hidden) {
+        int updatedRows = jdbc.update("UPDATE " + TABLE_NAME + " SET hidden_by_admin = ? WHERE id = ?",
+                hidden ? 1 : 0, listingId.toString());
+        return updatedRows == 1;
     }
 
     private Listing map(ResultSet rs) throws SQLException {
@@ -121,7 +135,8 @@ public class SQliteListingRepository implements ListingRepository {
                 nullableDouble(rs, "longitude"),
                 rs.getString("contact"),
                 Instant.parse(rs.getString("created_at")),
-                Instant.parse(rs.getString("updated_at"))
+                Instant.parse(rs.getString("updated_at")),
+                rs.getInt("hidden_by_admin") == 1
         );
     }
 
@@ -138,7 +153,8 @@ public class SQliteListingRepository implements ListingRepository {
                 rs.getString("photo"),
                 nullableDouble(rs, "latitude"),
                 nullableDouble(rs, "longitude"),
-                rs.getString("display_name")
+                rs.getString("display_name"),
+                rs.getInt("hidden_by_admin") == 1
         );
     }
 

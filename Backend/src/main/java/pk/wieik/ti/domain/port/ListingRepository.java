@@ -14,4 +14,6 @@ public interface ListingRepository {
     boolean delete(UUID listingId);
     Optional<Listing> findByListingId(UUID listingId);
     List<ListingDto> findAll();
+    List<Listing> findAllHidden();
+    boolean setHidden(UUID listingId, boolean hidden);
 }

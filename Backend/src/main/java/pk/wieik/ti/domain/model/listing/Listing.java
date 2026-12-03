@@ -18,5 +18,6 @@ public record Listing(
         Double longitude,
         String contact,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        boolean hiddenByAdmin
 ) {}

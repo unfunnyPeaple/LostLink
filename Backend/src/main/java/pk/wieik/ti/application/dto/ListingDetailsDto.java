@@ -23,5 +23,6 @@ public record ListingDetailsDto(
         String contact,
         String authorName,
         Instant authorSince,
-        boolean mine
+        boolean mine,
+        boolean hiddenByAdmin
 ) {}

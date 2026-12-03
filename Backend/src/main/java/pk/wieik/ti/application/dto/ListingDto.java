@@ -19,7 +19,8 @@ public record ListingDto(
     String photo,
     Double latitude,
     Double longitude,
-    String displayName
+    String displayName,
+    boolean hiddenByAdmin
 ) {
     public static ListingDto toListingDto(Listing listing) {
         return new ListingDto(
@@ -34,7 +35,8 @@ public record ListingDto(
                 listing.photo(),
                 listing.latitude(),
                 listing.longitude(),
-                null
+                null,
+                listing.hiddenByAdmin()
         );
     }
 }
