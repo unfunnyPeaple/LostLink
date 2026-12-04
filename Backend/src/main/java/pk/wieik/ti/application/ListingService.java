@@ -42,12 +42,14 @@ public class ListingService {
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
+    private final PhotoService photoService;
     private final AccessGuard accessGuard;
 
-    public ListingService(ListingRepository listingRepository, UserRepository userRepository, CategoryRepository categoryRepository, AccessGuard accessGuard) {
+    public ListingService(ListingRepository listingRepository, UserRepository userRepository, CategoryRepository categoryRepository, PhotoService photoService, AccessGuard accessGuard) {
         this.listingRepository = listingRepository;
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
+        this.photoService = photoService;
         this.accessGuard = accessGuard;
     }
 
@@ -133,16 +135,21 @@ public class ListingService {
             throw new NotFoundException("Nie ma listingu o podanym id");
         }
 
+        if (existingListing.photo() != null && !existingListing.photo().equals(photo)) {
+            photoService.deleteIfUnused(existingListing.photo());
+        }
+
         return ListingDto.toListingDto(updatedListing);
     }
 
     public UUID deleteListing(UUID listingId, UUID userId) {
-        requireOwnerOrAdmin(listingId, userId);
+        Listing listing = requireOwnerOrAdmin(listingId, userId);
         if (!listingRepository.delete(listingId)) {
             throw new NotFoundException("Nie ma listingu o podanym id");
         }
+        photoService.deleteIfUnused(listing.photo());
 
-        return listingId;
+        return listing.id();
     }
 
     public List<ListingDto> findAll() {

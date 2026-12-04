@@ -137,4 +137,10 @@ public class SQliteListingRepository implements ListingRepository {
         double value = rs.getDouble(column);
         return rs.wasNull() ? null : value;
     }
+
+    @Override
+    public boolean isPhotoUsed(String photoUrl) {
+        return jdbc.queryOne("SELECT 1 FROM " + TABLE_NAME + " WHERE photo = ? LIMIT 1", rs -> true, photoUrl)
+                .isPresent();
+    }
 }

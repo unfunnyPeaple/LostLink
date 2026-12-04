@@ -6,9 +6,12 @@ import pk.wieik.ti.domain.exception.NotFoundException;
 import pk.wieik.ti.domain.exception.UnauthorizedException;
 import pk.wieik.ti.domain.model.User;
 import pk.wieik.ti.domain.model.UserRole;
+import pk.wieik.ti.domain.model.listing.Listing;
+import pk.wieik.ti.domain.port.ListingRepository;
 import pk.wieik.ti.domain.port.UserRepository;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.logging.Logger;
 
@@ -18,10 +21,14 @@ public class UserService {
     private static final Logger LOG = Logger.getLogger(UserService.class.getName());
 
     private final UserRepository userRepository;
+    private final ListingRepository listingRepository;
+    private final PhotoService photoService;
     private final AccessGuard accessGuard;
 
-    public UserService(UserRepository userRepository, AccessGuard accessGuard) {
+    public UserService(UserRepository userRepository, ListingRepository listingRepository, PhotoService photoService, AccessGuard accessGuard) {
         this.userRepository = userRepository;
+        this.listingRepository = listingRepository;
+        this.photoService = photoService;
         this.accessGuard = accessGuard;
     }
 
@@ -59,7 +66,13 @@ public class UserService {
         requireNotSelf(currentUserId, userId, "usunąć");
         requireExists(userId);
 
+        List<String> photos = listingRepository.findAllByAuthorId(userId).stream()
+                .map(Listing::photo)
+                .filter(Objects::nonNull)
+                .toList();
+
         userRepository.delete(userId);
+        photos.forEach(photoService::deleteIfUnused);
         LOG.info("Admin " + currentUserId + " usunął użytkownika " + userId);
     }
 

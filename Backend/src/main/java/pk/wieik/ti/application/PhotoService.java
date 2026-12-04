@@ -4,6 +4,7 @@ import pk.wieik.ti.application.dto.PhotoDto;
 import pk.wieik.ti.application.dto.PhotoFileDto;
 import pk.wieik.ti.domain.exception.NotFoundException;
 import pk.wieik.ti.domain.exception.ValidationException;
+import pk.wieik.ti.domain.port.ListingRepository;
 import pk.wieik.ti.domain.port.PhotoStorage;
 
 import java.util.Map;
@@ -22,10 +23,12 @@ public class PhotoService {
     private static final Pattern FILE_NAME = Pattern.compile("^[0-9a-f-]{36}\\.(jpg|png|webp)$");
 
     private final PhotoStorage photoStorage;
+    private final ListingRepository listingRepository;
     private final AccessGuard accessGuard;
 
-    public PhotoService (PhotoStorage photoStorage, AccessGuard accessGuard){
+    public PhotoService (PhotoStorage photoStorage, ListingRepository listingRepository, AccessGuard accessGuard){
         this.photoStorage= photoStorage;
+        this.listingRepository = listingRepository;
         this.accessGuard = accessGuard;
     }
 
@@ -66,4 +69,14 @@ public class PhotoService {
                 .orElseThrow();
     }
 
+    public void deleteIfUnused(String photoUrl) {
+        if (photoUrl == null || !photoUrl.startsWith(URL_PREFIX)) {
+            return;
+        }
+        String fileName = photoUrl.substring(URL_PREFIX.length());
+        if (!FILE_NAME.matcher(fileName).matches() || listingRepository.isPhotoUsed(photoUrl)) {
+            return;
+        }
+        photoStorage.delete(fileName);
+    }
 }

@@ -15,4 +15,5 @@ public interface ListingRepository {
     List<Listing> findAll();
     List<Listing> findAllHidden();
     boolean setHidden(UUID listingId, boolean hidden);
+    boolean isPhotoUsed(String photoUrl);
 }
