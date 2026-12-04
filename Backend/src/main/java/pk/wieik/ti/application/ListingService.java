@@ -20,9 +20,11 @@ import java.time.Duration;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public class ListingService {
 
@@ -144,7 +146,12 @@ public class ListingService {
     }
 
     public List<ListingDto> findAll() {
-        return listingRepository.findAll();
+        Map<UUID, String> authorNames = userRepository.findAll().stream()
+                .collect(Collectors.toMap(User::id, User::displayName));
+
+        return listingRepository.findAll().stream()
+                .map(listing -> ListingDto.toListingDto(listing, authorNames.get(listing.authorId())))
+                .toList();
     }
 
     public List<ListingDto> findAllHidden(UUID currentUserId) {

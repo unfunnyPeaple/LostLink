@@ -23,6 +23,10 @@ public record ListingDto(
     boolean hiddenByAdmin
 ) {
     public static ListingDto toListingDto(Listing listing) {
+        return toListingDto(listing, null);
+    }
+
+    public static ListingDto toListingDto(Listing listing, String displayName) {
         return new ListingDto(
                 listing.id(),
                 listing.type(),
@@ -35,7 +39,7 @@ public record ListingDto(
                 listing.photo(),
                 listing.latitude(),
                 listing.longitude(),
-                null,
+                displayName,
                 listing.hiddenByAdmin()
         );
     }

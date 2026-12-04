@@ -15,11 +15,8 @@ import java.util.UUID;
 
 public class SQliteListingRepository implements ListingRepository {
     private static final String TABLE_NAME = "listings";
-    private static final String AUTHOR_NAME_COLUMN = "display_name";
     private static final String COLUMNS =
             "id, type, status, category, title, location, date, description, author_id, photo, latitude, longitude, contact, created_at, updated_at, hidden_by_admin";
-    private static final String COLUMNS_SELECT_WITH_AUTHOR =
-            "listings.id, type, status, category, title, location, date, description, photo, latitude, longitude, hidden_by_admin, " + AUTHOR_NAME_COLUMN;
 
     private final Jdbc jdbc;
 
@@ -99,12 +96,8 @@ public class SQliteListingRepository implements ListingRepository {
     }
 
     @Override
-    public List<ListingDto> findAll() {
-        return jdbc.query(
-                "SELECT " + COLUMNS_SELECT_WITH_AUTHOR + " AS display_name FROM " + TABLE_NAME
-                + " INNER JOIN users ON users.id = listings.author_id WHERE hidden_by_admin = 0",
-                this::mapToDtoWithAuthor
-        );
+    public List<Listing> findAll() {
+        return jdbc.query("SELECT " + COLUMNS + " FROM " + TABLE_NAME + " WHERE hidden_by_admin = 0", this::map);
     }
 
     @Override
@@ -136,24 +129,6 @@ public class SQliteListingRepository implements ListingRepository {
                 rs.getString("contact"),
                 Instant.parse(rs.getString("created_at")),
                 Instant.parse(rs.getString("updated_at")),
-                rs.getInt("hidden_by_admin") == 1
-        );
-    }
-
-    private ListingDto mapToDtoWithAuthor(ResultSet rs) throws SQLException {
-        return new ListingDto(
-                UUID.fromString(rs.getString("id")),
-                ListingType.valueOf(rs.getString("type")),
-                ListingStatus.valueOf(rs.getString("status")),
-                rs.getString("category"),
-                rs.getString("title"),
-                rs.getString("location"),
-                Instant.parse(rs.getString("date")),
-                rs.getString("description"),
-                rs.getString("photo"),
-                nullableDouble(rs, "latitude"),
-                nullableDouble(rs, "longitude"),
-                rs.getString("display_name"),
                 rs.getInt("hidden_by_admin") == 1
         );
     }
