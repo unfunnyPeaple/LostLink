@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { PencilIcon, TrashIcon } from "../../../components/icons";
 import { api } from "../../../lib/api";
+import { invalidateCategories } from "../../listings/useCategories";
 
 export default function CategoriesTab() {
     const [categories, setCategories] = useState([]);
@@ -39,6 +40,7 @@ export default function CategoriesTab() {
         setBusy(true);
         try {
             await api(method, path, body);
+            invalidateCategories();
             setReloadKey((key) => key + 1);
             return true;
         } catch (requestError) {

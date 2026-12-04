@@ -3,13 +3,13 @@ import { formatListingDate, initials } from "../../../utils/format";
 import { ArrowRightIcon, CalendarIcon, CATEGORY_ICONS, PinIcon } from "../../../components/icons";
 import { Link } from "react-router-dom";
 import { badgeFor } from "../badges";
-import { CATEGORIES } from "../constants";
+import { useCategories } from "../useCategories";
 
-const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]));
 
 
 export default function ListingCard({ listing }) {
     const badge = badgeFor(listing);
+    const { labelOf } = useCategories();
     const CategoryIcon = CATEGORY_ICONS[listing.category] ?? CATEGORY_ICONS.OTHER;
 
     return (
@@ -29,7 +29,7 @@ export default function ListingCard({ listing }) {
             )}
 
             <div className="card__body">
-                <p className="card__category">{CATEGORY_LABELS[listing.category]}</p>
+                <p className="card__category">{labelOf(listing.category)}</p>
                 <h3 className="card__title">
                     <Link className="card__link" to={`/listings/${listing.id}`}>{listing.title}</Link>
                 </h3>

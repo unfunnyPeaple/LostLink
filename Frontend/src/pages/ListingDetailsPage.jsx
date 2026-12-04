@@ -4,11 +4,10 @@ import { useAuth } from "../app/providers/useAuth";
 import { CalendarIcon, CATEGORY_ICONS, FlagIcon, PencilIcon, PinIcon, ShareIcon } from "../components/icons";
 import { badgeFor } from "../features/listings/badges";
 import ListingMap from "../features/listings/components/ListingMap";
-import { CATEGORIES } from "../features/listings/constants";
+import { useCategories } from "../features/listings/useCategories";
 import { api } from "../lib/api";
 import { formatDayMonth, formatMonthYear, formatTimeOfDay, initials, timeAgo } from "../utils/format";
 
-const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]));
 const EDITED_AFTER_MS = 60 * 1000;
 
 function ContactBox({ listing, me, returnTo }) {
@@ -51,6 +50,7 @@ export default function ListingDetailsPage() {
     const { id } = useParams();
     const location = useLocation();
     const { me } = useAuth();
+    const { labelOf } = useCategories();
     const [listing, setListing] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -119,7 +119,7 @@ export default function ListingDetailsPage() {
 
     const badge = badgeFor(listing);
     const CategoryIcon = CATEGORY_ICONS[listing.category] ?? CATEGORY_ICONS.OTHER;
-    const categoryLabel = CATEGORY_LABELS[listing.category];
+    const categoryLabel = labelOf(listing.category);
     const timeOfDay = formatTimeOfDay(listing.date);
     const edited = new Date(listing.updatedAt) - new Date(listing.createdAt) > EDITED_AFTER_MS;
 

@@ -1,9 +1,11 @@
-import { CATEGORIES } from "../constants";
+import { useCategories } from "../useCategories";
 
 export default function CategoryFilter({ value, onChange }) {
+    const { categories } = useCategories();
+    
     return (
         <div className="chips" role="group" aria-label="Kategorie">
-            {CATEGORIES.map((c) => (
+            {[{ id: "ALL", label: "Wszystkie" }, ...categories].map((c) => (
                 <button
                     key={c.id}
                     className={`chip ${value === c.id ? "is-active" : ""}`}
