@@ -6,9 +6,13 @@ import pk.wieik.ti.domain.exception.NotFoundException;
 import pk.wieik.ti.domain.exception.UnauthorizedException;
 import pk.wieik.ti.domain.model.User;
 import pk.wieik.ti.domain.model.UserRole;
+import pk.wieik.ti.domain.model.listing.Listing;
+import pk.wieik.ti.domain.port.ListingRepository;
 import pk.wieik.ti.domain.port.UserRepository;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.logging.Logger;
 
@@ -18,22 +22,32 @@ public class UserService {
     private static final Logger LOG = Logger.getLogger(UserService.class.getName());
 
     private final UserRepository userRepository;
+    private final ListingRepository listingRepository;
+    private final PhotoService photoService;
+    private final AccessGuard accessGuard;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, ListingRepository listingRepository, PhotoService photoService, AccessGuard accessGuard) {
         this.userRepository = userRepository;
+        this.listingRepository = listingRepository;
+        this.photoService = photoService;
+        this.accessGuard = accessGuard;
     }
 
     public UserDto getCurrentUser(UUID currentUserId) {
-        return UserDto.from(loadActiveUser(currentUserId));
+        return UserDto.from(accessGuard.requireActiveUser(currentUserId));
     }
 
     public List<UserDto> findAll(UUID currentUserId) {
-        requireAdmin(currentUserId);
-        return userRepository.findAll().stream().map(UserDto::from).toList();
+        accessGuard.requireAdmin(currentUserId);
+        Map<UUID, Integer> listingCounts = listingRepository.countByAuthor();
+
+        return userRepository.findAll().stream()
+                .map(user -> UserDto.from(user, listingCounts.getOrDefault(user.id(), 0)))
+                .toList();
     }
 
     public UserDto setBlocked(UUID currentUserId, UUID userId, boolean blocked) {
-        requireAdmin(currentUserId);
+        accessGuard.requireAdmin(currentUserId);
         requireNotSelf(currentUserId, userId, "zablokować");
         requireExists(userId);
 
@@ -43,7 +57,7 @@ public class UserService {
     }
 
     public UserDto changeRole(UUID currentUserId, UUID userId, UserRole role) {
-        requireAdmin(currentUserId);
+        accessGuard.requireAdmin(currentUserId);
         requireNotSelf(currentUserId, userId, "zmienić roli");
         requireExists(userId);
 
@@ -53,28 +67,18 @@ public class UserService {
     }
 
     public void delete(UUID currentUserId, UUID userId) {
-        requireAdmin(currentUserId);
+        accessGuard.requireAdmin(currentUserId);
         requireNotSelf(currentUserId, userId, "usunąć");
         requireExists(userId);
 
+        List<String> photos = listingRepository.findAllByAuthorId(userId).stream()
+                .map(Listing::photo)
+                .filter(Objects::nonNull)
+                .toList();
+
         userRepository.delete(userId);
+        photos.forEach(photoService::deleteIfUnused);
         LOG.info("Admin " + currentUserId + " usunął użytkownika " + userId);
-    }
-
-    /** Konto wykonujące akcję: musi istnieć i nie może być zablokowane. */
-    private User loadActiveUser(UUID userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new UnauthorizedException("Konto nie istnieje"));
-        if (user.blocked()) {
-            throw new ForbiddenException("Konto jest zablokowane");
-        }
-        return user;
-    }
-
-    private void requireAdmin(UUID currentUserId) {
-        if (loadActiveUser(currentUserId).role() != UserRole.ADMIN) {
-            throw new ForbiddenException("Wymagane uprawnienia administratora");
-        }
     }
 
     private static void requireNotSelf(UUID currentUserId, UUID userId, String action) {

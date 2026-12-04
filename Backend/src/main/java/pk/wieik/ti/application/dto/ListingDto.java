@@ -1,7 +1,6 @@
 package pk.wieik.ti.application.dto;
 
 import pk.wieik.ti.domain.model.listing.Listing;
-import pk.wieik.ti.domain.model.listing.ListingCategory;
 import pk.wieik.ti.domain.model.listing.ListingStatus;
 import pk.wieik.ti.domain.model.listing.ListingType;
 
@@ -12,7 +11,7 @@ public record ListingDto(
     UUID id,
     ListingType type,
     ListingStatus status,
-    ListingCategory category,
+    String category,
     String title,
     String location,
     Instant date,
@@ -20,9 +19,14 @@ public record ListingDto(
     String photo,
     Double latitude,
     Double longitude,
-    String displayName
+    String displayName,
+    boolean hiddenByAdmin
 ) {
     public static ListingDto toListingDto(Listing listing) {
+        return toListingDto(listing, null);
+    }
+
+    public static ListingDto toListingDto(Listing listing, String displayName) {
         return new ListingDto(
                 listing.id(),
                 listing.type(),
@@ -35,7 +39,8 @@ public record ListingDto(
                 listing.photo(),
                 listing.latitude(),
                 listing.longitude(),
-                null
+                displayName,
+                listing.hiddenByAdmin()
         );
     }
 }

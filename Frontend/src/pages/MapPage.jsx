@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { ChevronDownIcon, SearchIcon } from "../components/icons";
 import { badgeFor } from "../features/listings/badges";
 import ListingsOverviewMap from "../features/listings/components/ListingsOverviewMap";
-import { CATEGORIES, LISTING_TYPES, TIME_RANGES } from "../features/listings/constants";
+import { LISTING_TYPES, TIME_RANGES } from "../features/listings/constants";
+import { useCategories } from "../features/listings/useCategories";
 import { api } from "../lib/api";
 import { formatListingDate } from "../utils/format";
 
@@ -17,6 +18,7 @@ export default function MapPage() {
     const [query, setQuery] = useState("");
     const [type, setType] = useState("ALL");
     const [category, setCategory] = useState("ALL");
+    const { categories } = useCategories();
     const [range, setRange] = useState("ALL");
     const [selectedId, setSelectedId] = useState(null);
     const [openedAt] = useState(() => Date.now());
@@ -101,8 +103,9 @@ export default function MapPage() {
                     <label className="map-select">
                         <span className="sr-only">Kategoria</span>
                         <select value={category} onChange={(event) => setCategory(event.target.value)}>
-                            {CATEGORIES.map(({ id, label }) => (
-                                <option key={id} value={id}>{id === "ALL" ? "Kategoria" : label}</option>
+                            <option value="ALL">Kategoria</option>
+                            {categories.map(({ id, label }) => (
+                                <option key={id} value={id}>{label}</option>
                             ))}
                         </select>
                         <ChevronDownIcon size={14} />

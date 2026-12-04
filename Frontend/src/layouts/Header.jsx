@@ -15,6 +15,7 @@ export default function Header({ me }) {
                     <Link to="/#ogloszenia">Ogłoszenia</Link>
                     <Link to="/mapa">Mapa</Link>
                     {me && <Link to="/myListings">Moje ogłoszenia</Link>}
+                    {me?.role === "ADMIN" && <Link to="/admin">Administracja</Link>}
                 </nav>
 
                 <div className="site-header__actions">
