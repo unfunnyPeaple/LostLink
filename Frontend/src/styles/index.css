@@ -2526,3 +2526,107 @@ a {
   flex-wrap: wrap;
   gap: 6px;
 }
+
+/* ============ Okno zgłoszenia ogłoszenia ============ */
+.report-dialog {
+  width: min(460px, calc(100% - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgb(16 18 54 / 0.25);
+  color: var(--text);
+}
+
+.report-dialog::backdrop {
+  background: rgb(16 18 54 / 0.45);
+}
+
+.report-dialog h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.report-dialog__lead {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.report-dialog__reasons {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.report-dialog__reasons legend {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.report-dialog__reason {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.report-dialog__reason.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.report-dialog__reason input {
+  accent-color: var(--accent);
+}
+
+.report-dialog__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.report-dialog__field textarea {
+  min-height: 80px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  resize: vertical;
+}
+
+.report-dialog__field small {
+  align-self: flex-end;
+  font-weight: 500;
+}
+
+.report-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.details-report-done {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--found);
+}

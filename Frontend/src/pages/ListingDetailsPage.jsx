@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../app/providers/useAuth";
 import { CalendarIcon, CATEGORY_ICONS, FlagIcon, PencilIcon, PinIcon, ShareIcon } from "../components/icons";
 import { badgeFor } from "../features/listings/badges";
@@ -7,6 +7,7 @@ import ListingMap from "../features/listings/components/ListingMap";
 import { useCategories } from "../features/listings/useCategories";
 import { api } from "../lib/api";
 import { formatDayMonth, formatMonthYear, formatTimeOfDay, initials, timeAgo } from "../utils/format";
+import ReportDialog from "../features/reports/components/ReportDialog";
 
 const EDITED_AFTER_MS = 60 * 1000;
 
@@ -51,10 +52,13 @@ export default function ListingDetailsPage() {
     const location = useLocation();
     const { me } = useAuth();
     const { labelOf } = useCategories();
+    const navigate = useNavigate();
     const [listing, setListing] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [shareInfo, setShareInfo] = useState("");
+    const [reportOpen, setReportOpen] = useState(false);
+    const [reported, setReported] = useState(false);
 
     useEffect(() => {
         let active = true;
@@ -96,6 +100,14 @@ export default function ListingDetailsPage() {
             setShareInfo("Nie udało się skopiować linku");
         }
         setTimeout(() => setShareInfo(""), 2500);
+    }
+
+    function openReport() {
+        if (!me) {
+            navigate("/login", { state: { from: location.pathname } });
+            return;
+        }
+        setReportOpen(true);
     }
 
     if (loading) {
@@ -208,14 +220,13 @@ export default function ListingDetailsPage() {
                         <ContactBox listing={listing} me={me} returnTo={location.pathname} />
                     </div>
 
-                    {!listing.mine && (
-                        <button
-                            type="button"
-                            className="details-report"
-                            onClick={() => {
-                                // TODO: zgłoszenia – otworzyć formularz zgłoszenia ogłoszenia do moderacji
-                            }}
-                        >
+                    {!listing.mine && reported && (
+                        <p className="details-report-done" role="status">
+                            Dziękujemy – zgłoszenie trafiło do moderatorów.
+                        </p>
+                    )}
+                    {!listing.mine && !reported && (
+                        <button type="button" className="details-report" onClick={openReport}>
                             <FlagIcon size={16} />
                             Zgłoś ogłoszenie do moderacji
                         </button>
@@ -236,6 +247,17 @@ export default function ListingDetailsPage() {
                     </section>
                 )}
             </div>
+
+            {reportOpen && (
+                <ReportDialog
+                    listing={listing}
+                    onClose={() => setReportOpen(false)}
+                    onReported={() => {
+                        setReportOpen(false);
+                        setReported(true);
+                    }}
+                />
+            )}
         </div>
     );
 }
