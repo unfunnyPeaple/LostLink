@@ -8,16 +8,23 @@ public record UserDto(
         String displayName,
         String role,
         boolean blocked,
-        String createdAt
+        String createdAt,
+        Integer listingCount
 ) {
-    public static UserDto from(User user) {
+    public static UserDto from(User user){
+        return from(user, null);
+    }
+
+
+    public static UserDto from(User user, Integer listingCount){
         return new UserDto(
                 user.id().toString(),
                 user.email(),
                 user.displayName(),
                 user.role().name(),
                 user.blocked(),
-                user.createdAt().toString()
+                user.createdAt().toString(),
+                listingCount
         );
     }
 }

@@ -10,8 +10,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class SQliteListingRepository implements ListingRepository {
     private static final String TABLE_NAME = "listings";
@@ -142,5 +144,13 @@ public class SQliteListingRepository implements ListingRepository {
     public boolean isPhotoUsed(String photoUrl) {
         return jdbc.queryOne("SELECT 1 FROM " + TABLE_NAME + " WHERE photo = ? LIMIT 1", rs -> true, photoUrl)
                 .isPresent();
+    }
+
+    @Override
+    public Map<UUID, Integer> countByAuthor() {
+        return jdbc.query(
+                "SELECT author_id, COUNT(*) AS listing_count FROM " + TABLE_NAME + " GROUP BY author_id",
+                rs -> Map.entry(UUID.fromString(rs.getString("author_id")), rs.getInt("listing_count"))
+        ).stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 }

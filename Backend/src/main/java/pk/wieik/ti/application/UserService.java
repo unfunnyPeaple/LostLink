@@ -11,6 +11,7 @@ import pk.wieik.ti.domain.port.ListingRepository;
 import pk.wieik.ti.domain.port.UserRepository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.logging.Logger;
@@ -38,7 +39,11 @@ public class UserService {
 
     public List<UserDto> findAll(UUID currentUserId) {
         accessGuard.requireAdmin(currentUserId);
-        return userRepository.findAll().stream().map(UserDto::from).toList();
+        Map<UUID, Integer> listingCounts = listingRepository.countByAuthor();
+
+        return userRepository.findAll().stream()
+                .map(user -> UserDto.from(user, listingCounts.getOrDefault(user.id(), 0)))
+                .toList();
     }
 
     public UserDto setBlocked(UUID currentUserId, UUID userId, boolean blocked) {

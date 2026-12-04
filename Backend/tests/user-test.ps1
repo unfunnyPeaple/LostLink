@@ -101,6 +101,19 @@ function Test-Api {
     if ($PassThru) { return $response }
 }
 
+# Wypisuje [OK] / [FAIL] dla warunku, który nie jest kodem HTTP.
+function Report([string]$Name, [bool]$Ok, [string]$FailInfo, $OkInfo, $Details) {
+    if ($Ok) {
+        $script:passed++
+        Write-Host ("  [OK]   {0,-60} {1}" -f $Name, $OkInfo) -ForegroundColor Green
+    }
+    else {
+        $script:failed++
+        Write-Host ("  [FAIL] {0,-60} {1}" -f $Name, $FailInfo) -ForegroundColor Red
+        if ($Details) { Write-Host "         $Details" -ForegroundColor DarkGray }
+    }
+}
+
 function Section([string]$Title) {
     Write-Host "`n== $Title ==" -ForegroundColor Cyan
 }
@@ -161,6 +174,10 @@ Section "5. Lista użytkowników"
 Test-Api "Lista jako user" 403 GET "/api/users" -Token $anna
 $users = (Test-Api "Lista jako admin" 200 GET "/api/users" -Token $admin -PassThru).Json
 $annaId  = ($users | Where-Object email -eq $annaEmail).id
+$annaCount = ($users | Where-Object email -eq $annaEmail).listingCount
+Report "Nowa Anna ma 0 ogłoszeń (listingCount)" ($annaCount -eq 0 -and $null -ne $annaCount) "listingCount = $annaCount" "tak" $null
+$meCount = (Invoke-Api GET "/api/users/me" -Token $anna).Json.listingCount
+Report "/me nie liczy ogłoszeń (listingCount = null)" ($null -eq $meCount) "listingCount = $meCount" "tak" $null
 $adminId = ($users | Where-Object email -eq $adminEmail).id
 Require $annaId "id Anny na liście"
 Require $adminId "id admina na liście"

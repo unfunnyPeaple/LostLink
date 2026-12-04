@@ -269,6 +269,9 @@ $dariaIds = @((Test-Api "/my Darii" 200 GET "/api/listings/my" -Token $daria -Pa
 $emilIds  = @((Test-Api "/my Emila" 200 GET "/api/listings/my" -Token $emil  -PassThru).Json | ForEach-Object { $_.id })
 Test-True "Daria ma swoje 4 ogłoszenia" ($dariaIds.Count -eq 4 -and $dariaIds -contains $listingId)
 Test-True "Emil ma tylko swoje 1 ogłoszenie" ($emilIds.Count -eq 1 -and -not ($emilIds -contains $listingId))
+$adminUsers = (Test-Api "Lista użytkowników (admin)" 200 GET "/api/users" -Token $admin -PassThru).Json
+Test-True "Lista użytkowników: Daria ma 4 ogłoszenia" ((($adminUsers | Where-Object email -eq $dariaEmail).listingCount) -eq 4)
+Test-True "Lista użytkowników: Emil ma 1 ogłoszenie"  ((($adminUsers | Where-Object email -eq $emilEmail).listingCount) -eq 1)
 
 Section "9. Usuwanie"
 Test-Api "Usunięcie bez tokenu"     401 DELETE "/api/listings/delete" @{ id = $listingId }
