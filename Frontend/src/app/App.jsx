@@ -10,6 +10,7 @@ import AddListingPage from "../pages/AddListingPage";
 import EditListingPage from "../pages/EditListingPage";
 import ListingDetailsPage from "../pages/ListingDetailsPage";
 import MapPage from "../pages/MapPage";
+import AdminPage from "../pages/AdminPage";
 
 function ProtectedAccountRoute() {
     const { loading, me } = useAuth();
@@ -51,6 +52,19 @@ function ProtectedEditListingRoute() {
     return me ? <EditListingPage /> : <Navigate to="/login" replace />;
 }
 
+function ProtectedAdminRoute() {
+    const { loading, me } = useAuth();
+
+    if (loading) {
+        return <div className="container panel" aria-live="polite">Ładowanie profilu...</div>;
+    }
+    if (!me) {
+        return <Navigate to="/login" replace />;
+    }
+
+    return me.role === "ADMIN" ? <AdminPage /> : <Navigate to="/" replace />;
+}
+
 export default function App() {
     return (
         <Routes>
@@ -63,6 +77,7 @@ export default function App() {
                 <Route path="listings/:id" element={<ListingDetailsPage />} />
                 <Route path="listings/add" element={<ProtectedAddListingRoute />} />
                 <Route path="listings/:id/edit" element={<ProtectedEditListingRoute />} />
+                <Route path="admin" element={<ProtectedAdminRoute />} />
                 <Route path="*" element={<NotFoundPage />} />
             </Route>
         </Routes>

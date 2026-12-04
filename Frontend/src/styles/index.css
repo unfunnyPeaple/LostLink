@@ -2065,3 +2065,44 @@ a {
     height: 260px;
   }
 }
+
+/* ============ Panel administratora ============ */
+.admin-head {
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-head__title {
+  margin: 0;
+  padding: 32px 0 22px;
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 26px;
+}
+
+.admin-tabs__tab {
+  padding: 0 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.admin-tabs__tab:hover {
+  color: var(--ink);
+}
+.admin-tabs__tab.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.admin-body {
+  padding: 28px 0 48px;
+}
