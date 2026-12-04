@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router-dom";
+import UsersTab from "../features/admin/components/UsersTab";
 
 const TABS = [
     { id: "reports", label: "Zgłoszenia moderacji" },
@@ -36,7 +37,7 @@ export default function AdminPage() {
             <div className="container admin-body">
                 {activeTab === "reports" && <p>Zgłoszenia moderacji – krok 4</p>}
                 {activeTab === "listings" && <p>Ogłoszenia – krok 5</p>}
-                {activeTab === "users" && <p>Użytkownicy – krok 2</p>}
+                {activeTab === "users" && <UsersTab />}
                 {activeTab === "categories" && <p>Kategorie – krok 3</p>}
             </div>
         </div>
