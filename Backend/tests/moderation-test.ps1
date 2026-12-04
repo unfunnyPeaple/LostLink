@@ -208,6 +208,7 @@ $mine = (Test-Api "/my autora" 200 GET "/api/listings/my" -Token $filip -PassThr
 Test-True "Autor ma ukryte ogłoszenie w /my z flagą" (($mine | Where-Object id -eq $listingId).hiddenByAdmin -eq $true)
 $hiddenList = (Test-Api "Lista ukrytych (admin)" 200 GET "/api/listings/hidden" -Token $admin -PassThru).Json
 Test-True "Ogłoszenie jest na liście ukrytych" (Test-OnList $hiddenList $listingId)
+Test-True "Lista ukrytych pokazuje autora" ((($hiddenList | Where-Object id -eq $listingId).displayName) -eq "Filip")
 Test-True "Nieukryte nie jest na liście ukrytych" (-not (Test-OnList $hiddenList $secondId))
 Test-Api "Ponowne ukrycie (bez zmian)" 200 POST "/api/listings/hide" @{ id = $listingId; hidden = $true } -Token $admin
 

@@ -153,17 +153,12 @@ public class ListingService {
     }
 
     public List<ListingDto> findAll() {
-        Map<UUID, String> authorNames = userRepository.findAll().stream()
-                .collect(Collectors.toMap(User::id, User::displayName));
-
-        return listingRepository.findAll().stream()
-                .map(listing -> ListingDto.toListingDto(listing, authorNames.get(listing.authorId())))
-                .toList();
+        return withAuthorNames(listingRepository.findAll());
     }
 
     public List<ListingDto> findAllHidden(UUID currentUserId) {
         accessGuard.requireAdmin(currentUserId);
-        return listingRepository.findAllHidden().stream().map(ListingDto::toListingDto).toList();
+        return withAuthorNames(listingRepository.findAllHidden());
     }
 
     public ListingDto setHidden(UUID currentUserId, UUID listingId, boolean hidden) {
@@ -238,6 +233,14 @@ public class ListingService {
     private Listing requireListing(UUID listingId) {
         return listingRepository.findByListingId(listingId)
                 .orElseThrow(() -> new NotFoundException("Nie ma ogłoszenia o podanym id"));
+    }
+
+    private List<ListingDto> withAuthorNames(List<Listing> listings) {
+        Map<UUID, String> authorNames = userRepository.findAll().stream()
+                .collect(Collectors.toMap(User::id, User::displayName));
+        return listings.stream()
+                .map(listing -> ListingDto.toListingDto(listing, authorNames.get(listing.authorId())))
+                .toList();
     }
 
     private boolean isAdmin(UUID userId) {
