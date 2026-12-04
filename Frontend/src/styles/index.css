@@ -2379,3 +2379,126 @@ a {
   font-size: 12px;
   color: var(--muted);
 }
+
+.admin-table tr.is-selected td {
+  background: #f6f5fd;
+}
+
+.admin-cell__sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.admin-cell__comment {
+  max-width: 260px;
+  color: var(--text);
+}
+
+.badge--reason {
+  background: var(--lost-bg);
+  color: var(--lost);
+}
+
+.admin-review {
+  margin-top: 20px;
+  padding: 20px;
+}
+
+.admin-review__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.admin-review__head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.admin-review__close {
+  margin-left: 12px;
+}
+
+.admin-review__listing {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+
+.admin-review__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.admin-review__facts {
+  margin: 0 0 10px;
+}
+.admin-review__facts div {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.admin-review__facts dt {
+  font-weight: 700;
+  color: var(--ink);
+}
+.admin-review__facts dd {
+  margin: 0;
+  color: var(--text);
+}
+
+.admin-review__comment {
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+
+.admin-textarea {
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  resize: vertical;
+}
+.admin-textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.admin-review__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.admin-review__block {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lost);
+}
+
+.admin-review__resolved {
+  margin: 0;
+  font-size: 13px;
+}
