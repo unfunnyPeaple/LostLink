@@ -2414,6 +2414,7 @@ a {
   font-size: 12px;
   color: var(--muted);
 }
+
 .admin-review__head h3 {
   margin: 0;
   font-size: 14px;
@@ -2446,15 +2447,18 @@ a {
 .admin-review__facts {
   margin: 0 0 10px;
 }
+
 .admin-review__facts div {
   display: flex;
   gap: 4px;
   margin-bottom: 4px;
 }
+
 .admin-review__facts dt {
   font-weight: 700;
   color: var(--ink);
 }
+
 .admin-review__facts dd {
   margin: 0;
   color: var(--text);
@@ -2476,6 +2480,7 @@ a {
   color: var(--ink);
   resize: vertical;
 }
+
 .admin-textarea:focus {
   outline: 2px solid var(--accent);
   outline-offset: -1px;
@@ -2501,4 +2506,23 @@ a {
 .admin-review__resolved {
   margin: 0;
   font-size: 13px;
+}
+
+.admin-section__tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-section__count {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.admin-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }

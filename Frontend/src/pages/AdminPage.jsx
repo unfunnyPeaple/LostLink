@@ -2,6 +2,7 @@ import { useSearchParams } from "react-router-dom";
 import UsersTab from "../features/admin/components/UsersTab";
 import CategoriesTab from "../features/admin/components/CategoriesTab";
 import ReportsTab from "../features/admin/components/ReportsTab";
+import ListingsTab from "../features/admin/components/ListingsTab";
 
 const TABS = [
     { id: "reports", label: "Zgłoszenia moderacji" },
@@ -38,7 +39,7 @@ export default function AdminPage() {
 
             <div className="container admin-body">
                 {activeTab === "reports" && <ReportsTab />}
-                {activeTab === "listings" && <p>Ogłoszenia – krok 5</p>}
+                {activeTab === "listings" && <ListingsTab />}
                 {activeTab === "users" && <UsersTab />}
                 {activeTab === "categories" && <CategoriesTab />}
             </div>
