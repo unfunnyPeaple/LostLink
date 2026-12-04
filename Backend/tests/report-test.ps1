@@ -203,6 +203,8 @@ $igorReportA = (Test-Api "Igor zgłasza A (SPAM)" 201 POST "/api/reports/create"
 Require $igorReportA.id "id zgłoszenia Igora"
 Test-True "Status PENDING" ($igorReportA.status -eq "PENDING")
 Test-True "Tytuł ogłoszenia i zgłaszający w odpowiedzi" ($igorReportA.listingTitle -eq "Słuchawki" -and $igorReportA.reporterName -eq "Igor")
+$hannaIdFromList = ((Invoke-Api GET "/api/users" -Token $admin).Json | Where-Object email -eq $hannaEmail).id
+Test-True "Autor ogłoszenia w odpowiedzi (nazwa i id)" ($igorReportA.listingAuthorName -eq "Hanna" -and $igorReportA.listingAuthorId -eq $hannaIdFromList)
 Test-True "Komentarz obcięty ze spacji" ($igorReportA.comment -eq "Reklama")
 Test-True "Jeszcze nierozpatrzone (handledAt puste)" ($null -eq $igorReportA.handledAt -and $null -eq $igorReportA.handledBy)
 Test-Api "Igor zgłasza A drugi raz" 409 POST "/api/reports/create" @{ listingId = $listingA; reason = "FAKE" } -Token $igor
@@ -215,6 +217,7 @@ Section "4. Lista zgłoszeń (admin)"
 Test-Api "Lista bez tokenu"     401 GET "/api/reports/"
 Test-Api "Lista jako user"      403 GET "/api/reports/" -Token $igor
 $all = (Test-Api "Lista wszystkich" 200 GET "/api/reports/" -Token $admin -PassThru).Json
+Test-True "Lista dla admina też ma autora ogłoszenia" ((Find-Report $all $igorReportB.id).listingAuthorName -eq "Hanna")
 Test-True "Wszystkie 3 nowe zgłoszenia na liście" ((Test-OnList $all $igorReportA.id) -and (Test-OnList $all $juliaReportA.id) -and (Test-OnList $all $igorReportB.id))
 $pending = (Test-Api "Filtr ?status=PENDING" 200 GET "/api/reports/?status=PENDING" -Token $admin -PassThru).Json
 Test-True "Nowe zgłoszenia są wśród PENDING" (Test-OnList $pending $igorReportB.id)

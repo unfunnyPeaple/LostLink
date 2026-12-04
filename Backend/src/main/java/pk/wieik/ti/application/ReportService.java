@@ -100,8 +100,10 @@ public class ReportService {
 
     private ReportDto toDto(Report report) {
         Listing listing = listingRepository.findByListingId(report.listingId()).orElse(null);
-        String reporterName = userRepository.findById(report.reporterId()).map(User::displayName).orElse(null);
-        return ReportDto.from(report, listing, reporterName);
+        String listingAuthorName = listing == null ? null : displayNameOf(listing.authorId());
+
+        String reporterName = displayNameOf(report.reporterId());
+        return ReportDto.from(report, listing, listingAuthorName, reporterName);
     }
 
     private static String optionalText(String value, int maxLength, String fieldLabel) {
@@ -113,5 +115,9 @@ public class ReportService {
             throw new ValidationException("Pole „" + fieldLabel + "” może mieć maksymalnie " + maxLength + " znaków");
         }
         return trimmed;
+    }
+
+    private String displayNameOf(UUID userId) {
+        return userRepository.findById(userId).map(User::displayName).orElse(null);
     }
 }

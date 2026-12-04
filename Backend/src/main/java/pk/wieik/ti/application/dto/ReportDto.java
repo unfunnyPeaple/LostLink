@@ -13,6 +13,8 @@ public record ReportDto(
         UUID listingId,
         String listingTitle,
         boolean listingHidden,
+        UUID listingAuthorId,
+        String listingAuthorName,
         UUID reporterId,
         String reporterName,
         ReportReason reason,
@@ -23,12 +25,14 @@ public record ReportDto(
         String adminNote,
         Instant createdAt
 ) {
-    public static ReportDto from(Report report, Listing listing, String reporterName) {
+    public static ReportDto from(Report report, Listing listing, String listingAuthorName, String reporterName) {
         return new ReportDto(
                 report.id(),
                 report.listingId(),
                 listing == null ? null : listing.title(),
                 listing != null && listing.hiddenByAdmin(),
+                listing == null ? null : listing.authorId(),
+                listingAuthorName,
                 report.reporterId(),
                 reporterName,
                 report.reason(),
