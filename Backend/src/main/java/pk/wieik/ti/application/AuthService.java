@@ -24,7 +24,7 @@ public class AuthService {
     private static final Logger LOG = Logger.getLogger(AuthService.class.getName());
 
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
-    private static final int MIN_PASSWORD_LENGTH = 12;
+    private static final int MIN_PASSWORD_LENGTH = 6;
     private static final int MAX_DISPLAY_NAME_LENGTH = 64;
     private static final String ADMIN_DISPLAY_NAME = "Administrator";
 

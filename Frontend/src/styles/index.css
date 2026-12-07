@@ -1939,7 +1939,26 @@ a {
   text-decoration: none;
 }
 
+.site-header {
+  position: relative;
+}
 
+.menu-toggle {
+  display: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  background: rgb(255 255 255 / 0.08);
+  color: var(--white);
+  cursor: pointer;
+}
+
+.menu-toggle:hover {
+  background: rgb(255 255 255 / 0.14);
+}
 /* ============ Responsywność ============ */
 
 /* Tablet: 2 kolumny kart */
@@ -1952,6 +1971,40 @@ a {
 
 /* Wąski tablet / duży telefon */
 @media (max-width: 760px) {
+  .menu-toggle {
+    display: grid;
+  }
+
+  .btn--account {
+    padding: 0 3px;
+  }
+
+  .site-nav.is-open {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1100;
+    padding: 4px 16px 12px;
+    background: var(--navy);
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    box-shadow: 0 12px 24px rgb(16 18 54 / 0.25);
+  }
+
+  .site-nav.is-open a {
+    padding: 14px 4px;
+    font-size: 16px;
+    color: rgb(255 255 255 / 0.8);
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .site-nav.is-open a:last-child {
+    border-bottom: 0;
+  }
+
   .site-header__inner {
     grid-template-columns: 1fr auto;
     height: 64px;
@@ -2050,6 +2103,18 @@ a {
 
 /* Telefon: 1 kolumna */
 @media (max-width: 600px) {
+  .panel {
+    padding-top: 20px;
+  }
+
+  .panel section,
+  .panel form {
+    padding: 16px;
+  }
+
+  .panel p {
+    overflow-wrap: anywhere;
+  }
   .container {
     padding-left: 16px;
     padding-right: 16px;
@@ -2125,6 +2190,16 @@ a {
 }
 
 @media (max-width: 480px) {
+  .site-header__add {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .site-header__add .btn__label {
+    display: none;
+  }
+
   .location-field__search-label {
     display: none;
   }

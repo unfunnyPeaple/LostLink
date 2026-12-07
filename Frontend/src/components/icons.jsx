@@ -172,3 +172,15 @@ export const PencilIcon = (p) => (
         <path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />
     </Icon>
 );
+
+export const MenuIcon = (p) => (
+    <Icon {...p}>
+        <path d="M4 7h16M4 12h16M4 17h16" />
+    </Icon>
+);
+
+export const CloseIcon = (p) => (
+    <Icon {...p}>
+        <path d="M6 6l12 12M18 6 6 18" />
+    </Icon>
+);
