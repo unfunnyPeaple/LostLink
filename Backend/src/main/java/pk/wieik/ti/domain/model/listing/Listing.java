@@ -7,7 +7,7 @@ public record Listing(
         UUID id,
         ListingType type,
         ListingStatus status,
-        ListingCategory category,
+        String category,
         String title,
         String location,
         Instant date,
@@ -18,5 +18,6 @@ public record Listing(
         Double longitude,
         String contact,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        boolean hiddenByAdmin
 ) {}

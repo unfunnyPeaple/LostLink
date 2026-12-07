@@ -7,15 +7,19 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 
 public final class FileSystemPhotoStorage implements PhotoStorage {
+    private static final Logger LOG = Logger.getLogger(FileSystemPhotoStorage.class.getName());
 
-   private final Path directory;
+    private final Path directory;
 
-   public FileSystemPhotoStorage(Path directory){
+    public FileSystemPhotoStorage(Path directory){
        this.directory=directory;
    }
+
     @Override
     public Optional<byte[]> read(String fileName){
        Path file = directory.resolve(fileName);
@@ -38,7 +42,15 @@ public final class FileSystemPhotoStorage implements PhotoStorage {
        } catch( IOException e){
            throw new UncheckedIOException("Nie udało się zapisać zdjęcia " + fileName, e);
        }
-   }
+    }
 
+    @Override
+    public void delete(String fileName) {
+        try {
+            Files.deleteIfExists(directory.resolve(fileName));
+        } catch (IOException e) {
+            LOG.log(Level.WARNING, "Nie udało się usunąć zdjęcia " + fileName, e);
+        }
+    }
 
 }

@@ -6,13 +6,14 @@ import jakarta.servlet.http.HttpServletResponse;
 import pk.wieik.ti.application.ListingService;
 import pk.wieik.ti.application.command.CreateListingParams;
 import pk.wieik.ti.application.command.UpdateListingParams;
-import pk.wieik.ti.domain.model.listing.ListingCategory;
+import pk.wieik.ti.application.dto.ListingDto;
 import pk.wieik.ti.domain.model.listing.ListingStatus;
 import pk.wieik.ti.domain.model.listing.ListingType;
 
 import java.io.IOException;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -21,11 +22,12 @@ public class ListingServlet extends ApiServlet {
     private final ListingService listingService;
     private final BearerAuth auth;
 
-    private static final Pattern ID_PATH = Pattern.compile("^/([0-9a-fA-F-]{36})$");
+    private static final Pattern ID_PATH = Pattern.compile(
+            "^/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$");
 
     private record AddListingRequest(
             ListingType type,
-            ListingCategory category,
+            String category,
             String title,
             String location,
             String date,
@@ -39,7 +41,7 @@ public class ListingServlet extends ApiServlet {
             UUID id,
             ListingType type,
             ListingStatus status,
-            ListingCategory category,
+            String category,
             String title,
             String location,
             String date,
@@ -51,6 +53,8 @@ public class ListingServlet extends ApiServlet {
             String contact
     ) {}
     private record DeleteListingRequest(UUID id) {};
+
+    private record HideListingRequest(UUID id, Boolean hidden) {}
 
     public ListingServlet(ListingService listingService, BearerAuth auth) {
         this.listingService = listingService;
@@ -70,6 +74,7 @@ public class ListingServlet extends ApiServlet {
         switch (path) {
             case "/" -> getAllListings(req, resp);
             case "/my" -> getAllUserListings(req, resp);
+            case "/hidden" -> getHiddenListings(req, resp);
             default -> throw unknownEndpoint(req);
         }
     }
@@ -78,6 +83,7 @@ public class ListingServlet extends ApiServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         switch (route(req)) {
             case "/add" -> addListing(req, resp);
+            case "/hide" -> hideListing(req, resp);
             default -> throw unknownEndpoint(req);
         }
     }
@@ -214,5 +220,26 @@ public class ListingServlet extends ApiServlet {
                 && request.contact() == null) {
             throw HttpError.badRequest("Podaj co najmniej jedno pole do zmiany");
         }
+    }
+
+    /** GET /api/listings/hidden (admin) */
+    private void getHiddenListings(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        UUID currentUserId = auth.requireUserId(req);
+
+        List<ListingDto> listings = listingService.findAllHidden(currentUserId);
+
+        ok(resp, listings);
+    }
+
+    /** POST /api/listings/hide (admin) */
+    private void hideListing(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        UUID currentUserId = auth.requireUserId(req);
+        HideListingRequest body = body(req, HideListingRequest.class);
+        UUID listingId = required(body.id(), "id");
+        boolean hidden = required(body.hidden(), "hidden");
+
+        ListingDto listing = listingService.setHidden(currentUserId, listingId, hidden);
+
+        ok(resp, listing);
     }
 }

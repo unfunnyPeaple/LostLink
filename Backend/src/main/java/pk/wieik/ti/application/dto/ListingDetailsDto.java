@@ -1,6 +1,5 @@
 package pk.wieik.ti.application.dto;
 
-import pk.wieik.ti.domain.model.listing.ListingCategory;
 import pk.wieik.ti.domain.model.listing.ListingStatus;
 import pk.wieik.ti.domain.model.listing.ListingType;
 
@@ -11,7 +10,7 @@ public record ListingDetailsDto(
         UUID id,
         ListingType type,
         ListingStatus status,
-        ListingCategory category,
+        String category,
         String title,
         String location,
         Instant date,
@@ -24,5 +23,6 @@ public record ListingDetailsDto(
         String contact,
         String authorName,
         Instant authorSince,
-        boolean mine
+        boolean mine,
+        boolean hiddenByAdmin
 ) {}

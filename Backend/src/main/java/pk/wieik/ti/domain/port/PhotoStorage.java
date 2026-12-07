@@ -11,4 +11,7 @@ public interface PhotoStorage {
     /** Zapisuje zdjęcie pod podaną nazwą pliku. */
     void save(String fileName, byte[] content);
 
+    /** Usuwa plik zdjęcia; brak pliku to nie błąd. */
+    void delete(String fileName);
+
 }

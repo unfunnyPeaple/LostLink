@@ -3,7 +3,8 @@ import { uploadPhoto } from "../../../lib/api";
 import { shrinkImage } from "../../../utils/image";
 import LocationPicker from "./LocationPicker";
 import { Link } from "react-router-dom";
-import { CATEGORIES, LISTING_TYPES } from "../constants";
+import { LISTING_TYPES } from "../constants";
+import { useCategories } from "../useCategories";
 
 function localDateParts(value) {
     const date = value ? new Date(value) : new Date();
@@ -54,7 +55,7 @@ export default function ListingForm({
     const shownPhoto = previewUrl || values.photo;
     const originalDate = localDateParts(listing?.date);
     const today = localDateParts(null).date;
-    const categories = CATEGORIES.filter(({ id }) => id !== "ALL");
+    const { categories } = useCategories();
     const types = LISTING_TYPES.filter(({ id }) => id !== "ALL");
 
     function updateValue(field, value) {
