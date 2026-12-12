@@ -119,7 +119,7 @@ public class ListingServlet extends ApiServlet {
         AddListingRequest request = body(req, AddListingRequest.class);
         UUID userId = auth.requireUserId(req);
 
-        ok(resp, listingService.addListing(toCreateListingParams(request, userId)));
+        created(resp, listingService.addListing(toCreateListingParams(request, userId)));
     }
 
     private void updateListing(HttpServletRequest req, HttpServletResponse resp) throws IOException {
